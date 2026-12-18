@@ -249,9 +249,19 @@
             const t = pageTop(z.el), h = z.el.offsetHeight;
             for (const p of z.rests) out.push(t + p * (h - vh));
           } else {
+            const zt = pageTop(z.el);
             for (const t of z.targets) {
               const tt = pageTop(t), h = t.offsetHeight;
-              out.push(h > vh * 0.86 ? tt - vh * 0.1 : tt + h / 2 - vh / 2);
+              if (h > vh * 0.86) {
+                // Taller than the screen (a card on a phone): rest with its top in view, then step
+                // down until its foot is in view too, so nothing in it is skipped.
+                const first = tt - vh * 0.1, last = tt + h - vh * 0.92;
+                const n = last - first > 24 ? Math.ceil((last - first) / (vh * 0.7)) : 0;
+                for (let k = 0; k <= n; k++) out.push(n ? first + ((last - first) * k) / n : first);
+              } else {
+                // Centred, but never so high that the scene before shows above it.
+                out.push(Math.max(zt, tt + h / 2 - vh / 2));
+              }
             }
           }
         }
