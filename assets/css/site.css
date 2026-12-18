@@ -444,3 +444,19 @@ html.locked { overflow: hidden; }
 .pack img { object-fit: contain !important; mix-blend-mode: multiply; padding: 7%; }
 .sig-media.pack img { padding: 9%; }
 .sig:hover .sig-media.pack img, .pcard:hover .pcard-media.pack img { transform: scale(1.03) translateY(-1%); }
+
+/* Easter egg: tap NATI’S five times in a second (assets/js/lily.js) */
+.s-open .wordmark { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.egg { position: absolute; z-index: 6; left: 50%; bottom: 0; width: min(560px, 98vw); aspect-ratio: 520 / 300; transform: translateX(-50%); pointer-events: none; visibility: hidden; }
+.egg__scene { display: block; width: 100%; height: 100%; overflow: hidden; }
+.lily__eye, .lily__ear { transform-box: fill-box; }
+.lily__eye { transform-origin: 50% 50%; }
+.lily__ear--r { transform-origin: 40% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .egg.is-up .lily__eye { animation: lily-blink 2.6s 0.9s infinite; }
+  .egg.is-up .lily__ear--r { animation: lily-twitch 0.5s 0.5s 2; }
+}
+@keyframes lily-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes lily-twitch { 50% { transform: rotate(12deg); } }
+.egg__woof { position: absolute; left: 31%; bottom: 53%; padding: 0.55em 0.85em; border-radius: 1em 1em 1em 0.2em; background: var(--ink); color: var(--paper); font: italic 600 clamp(15px, 0.8rem + 0.5vw, 19px)/1 var(--serif); white-space: nowrap; transform-origin: 0% 100%; opacity: 0; transform: translateY(6px) scale(0.6); transition: opacity 0.15s, transform 0.15s; }
+.egg__woof.is-up { opacity: 1; transform: none; transition: opacity 0.2s 0.05s, transform 0.35s 0.05s cubic-bezier(0.3, 1.4, 0.5, 1); }

@@ -120,6 +120,13 @@ None is licensed to us. Ask Nati (or the council) before this goes anywhere publ
 swap in his own. A new shoot would slot straight into the same scenes. The originals and where each came from
 are in `research/photos/` (`SOURCES.md`).
 
+## Easter egg
+
+Tap the big NATI’S on the opening five times within a second. Lily the pomsky pops up from the bottom of the
+screen and says woof, then Nati rises beside her and hands her a chicken drumstick. Two bites, a happy face and
+a heart, and after about five seconds they both go back down. Same Lily, taps and timing as on the other sites.
+It’s all in `assets/js/lily.js`. With reduced motion, the moment simply appears for five seconds.
+
 ## Common edits
 
 - **Opening hours:** the `HOURS` table at the top of `assets/js/common.js` (it drives the live status and the
