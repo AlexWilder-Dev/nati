@@ -1,0 +1,83 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      site_url: ${{ steps.pages.outputs.base_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      # Build for wherever Pages serves this repo, e.g. https://alexwilder-dev.github.io/nati
+      - run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  verify:
+    needs: [build, deploy]
+    # Playwright 1.56 has no browser build for ubuntu-latest (26.04) yet; 24.04 is supported.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check the live site loads
+        env:
+          SITE_URL: ${{ needs.build.outputs.site_url }}
+        run: |
+          site="${SITE_URL%/}/"
+          origin=$(printf '%s' "$site" | grep -oE '^https://[^/]+')
+          for attempt in $(seq 1 20); do
+            html=$(curl -fsSL "$site" || true)
+            js=$(printf '%s' "$html" | grep -oE 'src="[^"]+\.js"' | head -1 | sed 's/^src="//; s/"$//')
+            if [ -n "$js" ] \
+              && curl -fsS -o /dev/null "$origin$js" \
+              && curl -fsS -o /dev/null -w '%{content_type}' "${site}og.jpg" | grep -q 'image/jpeg' \
+              && printf '%s' "$html" | grep -q "og:image\" content=\"${site}og.jpg\""; then
+              echo "Live and complete: $site (bundle $js)"
+              exit 0
+            fi
+            echo "Attempt $attempt: not ready yet, waiting"
+            sleep 15
+          done
+          echo "Site at $site did not come up with its assets and og.jpg"
+          exit 1
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Click through the live site on a phone and a desktop
+        run: node scripts/check-live.mjs "${{ needs.build.outputs.site_url }}"

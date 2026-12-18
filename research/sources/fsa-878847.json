@@ -1,0 +1,34 @@
+{
+    "AddressLine1": "2 Fulham High Street",
+    "AddressLine2": "London",
+    "AddressLine3": "",
+    "AddressLine4": "",
+    "BusinessName": "Natis Wholefoods",
+    "BusinessType": "Restaurant/Cafe/Canteen",
+    "BusinessTypeID": 1,
+    "ChangesByServerID": 0,
+    "Distance": null,
+    "FHRSID": 878847,
+    "LocalAuthorityBusinessID": "2014/00021/COMB",
+    "LocalAuthorityCode": "513",
+    "LocalAuthorityEmailAddress": "foodandsafety@lbhf.gov.uk",
+    "LocalAuthorityName": "Hammersmith and Fulham",
+    "LocalAuthorityWebSite": "http://www.lbhf.gov.uk",
+    "NewRatingPending": false,
+    "Phone": "",
+    "PostCode": "SW6 3LQ",
+    "RatingDate": "2023-09-28T00:00:00",
+    "RatingKey": "fhrs_5_en-gb",
+    "RatingValue": "5",
+    "RightToReply": "",
+    "SchemeType": "FHRS",
+    "geocode": {
+        "longitude": "-0.211324",
+        "latitude": "51.471106"
+    },
+    "scores": {
+        "Hygiene": 5,
+        "Structural": 5,
+        "ConfidenceInManagement": 5
+    }
+}

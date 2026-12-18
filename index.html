@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nati’s Whole Foods · Coffee, pressed juices & protein shakes, Fulham</title>
+    <meta name="description" content="Wholefoods café and juice bar at 2 Fulham High Street, SW6. All-day brunch, lunch boxes, pressed juices and protein shakes by chef Natale Algieri. Order ahead and collect." />
+    <meta name="theme-color" content="#b5455a" />
+    <link rel="canonical" href="https://alexwilder-dev.github.io/nati/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nati’s Whole Foods" />
+    <meta property="og:title" content="Nati’s Whole Foods, 2 Fulham High Street" />
+    <meta property="og:description" content="Coffee, pressed juices and protein shakes by Putney Bridge. All-day brunch, lunch boxes and Nonna’s tomato sauce to take home. Order ahead and collect." />
+    <meta property="og:url" content="https://alexwilder-dev.github.io/nati/" />
+    <meta property="og:image" content="https://alexwilder-dev.github.io/nati/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Nati smiling in his chef’s jacket in front of the chalkboard, beside the Nati’s Whole Foods pomegranate sign" />
+    <meta property="og:locale" content="en_GB" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nati’s Whole Foods, 2 Fulham High Street" />
+    <meta name="twitter:description" content="Coffee, pressed juices and protein shakes by Putney Bridge. Order ahead and collect." />
+    <meta name="twitter:image" content="https://alexwilder-dev.github.io/nati/og.jpg" />
+    <meta name="twitter:image:alt" content="Nati smiling in his chef’s jacket in front of the chalkboard, beside the Nati’s Whole Foods pomegranate sign" />
+
+    <link rel="icon" type="image/svg+xml" href="https://alexwilder-dev.github.io/nati/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="https://alexwilder-dev.github.io/nati/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://alexwilder-dev.github.io/nati/apple-touch-icon.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CafeOrCoffeeShop",
+        "name": "Nati's Whole Foods",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "2 Fulham High Street",
+          "addressLocality": "London",
+          "postalCode": "SW6 3LQ",
+          "addressCountry": "GB"
+        },
+        "geo": { "@type": "GeoCoordinates", "latitude": 51.471106, "longitude": -0.211324 },
+        "telephone": "+44 20 7871 2777",
+        "servesCuisine": ["Healthy", "Italian", "Juices"],
+        "openingHoursSpecification": [
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:30", "closes": "19:00" },
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "08:00", "closes": "17:00" }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; font-family: system-ui, sans-serif">
+        Nati’s Whole Foods, 2 Fulham High Street, London SW6 3LQ. 020 7871 2777. Mon–Fri 7.30am–7pm, Sat–Sun 8am–5pm.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+    (() => {
+      try {
+        if (location.hash === '#me') localStorage.setItem('me', '1');
+        if (localStorage.getItem('me') || sessionStorage.getItem('pinged')) return;
+        sessionStorage.setItem('pinged', '1');
+      } catch (e) {}
+      const v = new URLSearchParams(location.search).get('v') || 'untagged';
+      fetch('https://ntfy.sh/YOUR-NTFY-TOPIC', {
+        method: 'POST', body: `${v} opened ${location.pathname}`, keepalive: true
+      }).catch(() => {});
+    })();
+    </script>
+  </body>
+</html>
