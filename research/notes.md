@@ -245,6 +245,12 @@ Quotes:
 - Companies House: https://find-and-update.company-information.service.gov.uk/company/10469207
 - Council article: https://www.lbhf.gov.uk/news/2023/11/meet-chef-natale-buzzing-fulham-high-street-wholefoods-cafe
 
+### Instagram, as far as it could be seen (18 Dec 2026)
+
+- @natis.wholefoods, display name **"Nati's coffee"**: 322 followers, 374 following, 59 posts. Bio: **Italian coffee, protein drinks and healthy eats.** Source: search-engine snippet of https://www.instagram.com/natis.wholefoods/.
+- The posts themselves could not be viewed. Instagram shows logged-out visitors a login wall, and scraping its private API was ruled out. Nothing on the site is taken from the feed.
+- The bio matches the order the site leads with (coffee, then protein shakes and juices, then food). To use the feed properly, get screenshots or originals from Nati: recent dishes and drinks, current prices on the board, and whether "Nati's coffee" is a new name.
+
 ## 12. Not found / uncertain
 
 - **Current menu and prices.** The NeoTaste/own-site menu is undated and its prices look out of date (lattes £2.50 vs about £3.70 on the 2023 board). No 2025–26 menu was found.
