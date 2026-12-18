@@ -123,8 +123,7 @@ are in `research/photos/` (`SOURCES.md`).
 ## Easter egg
 
 Tap the big NATI’S on the opening five times within a second. Lily the pomsky pops up from the bottom of the
-screen and says woof, then Nati rises beside her and hands her a chicken drumstick. He’s dressed as Karl
-Lagerfeld: black suit, the tall white collar, skinny tie, a camellia brooch, fingerless gloves and dark glasses. Two bites, a happy face and
+screen and says woof, then Nati rises beside her, in his chef’s jacket, and hands her a chicken drumstick. Two bites, a happy face and
 a heart, and after about five seconds they both go back down. Same Lily, taps and timing as on the other sites.
 It’s all in `assets/js/lily.js`. With reduced motion, the moment simply appears for five seconds.
 
