@@ -43,6 +43,12 @@
     status.classList.toggle("open", open);
   }
 
+  // Things that stick below the top bar need its height.
+  const bar = document.querySelector(".top");
+  const barHeight = () => bar && document.documentElement.style.setProperty("--topbar", `${bar.offsetHeight}px`);
+  barHeight();
+  window.addEventListener("resize", barHeight);
+
   // Inner pages: the top bar takes a backing once you scroll.
   if (document.body.classList.contains("inner")) {
     const top = document.querySelector(".top");

@@ -258,6 +258,7 @@ Quotes:
 - **Retail range and prices.** Only what the photos show. No gift cards, catering, cleanses or online shop were found. KnowFulham's "bulk bins / supplements" claim is unsupported.
 - **Verbatim named reviews.** Only one TripAdvisor title, "Best coffe in London" by Giovanni A, is verbatim. Google reviews were not accessible. The Google 4.7 rating has no review count.
 - **Website status.** The Wix domain has been disconnected since at least 2026-12-18. The Wayback snapshot from 2026-08-11 exists but could not be read from here.
+- **The original Wix site is still up at its free address:** https://natiswholefoods.wixsite.com/mysite (HOME, /about, /menu-1, /shop, /contact-1; sitemap last modified 2022-02-03). It has the opening-period photos (EXIF Oct–Nov 2016) and an early menu: lunch boxes £4, protein shakes £4.50, pressed juices £4, latte £2.50. Its About page says the café works "in conjunction with Bootcamp Pilates Fulham". Details and files: `research/photos/more/SOURCES.md`.
 - **Instagram rename** to "Nati's coffee". The reason, and whether the café has changed focus, is unknown.
 - **Phone 020 7871 2777** may be the shared Bootcamp/Pilates studio line.
 - **Previous name "Maloca"**: only a URL slug suggests it.

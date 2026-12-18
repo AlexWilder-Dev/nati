@@ -5,16 +5,19 @@
 // Each product:
 //   layout   "signature": a large feature card. "list": a card holding a list of things to add.
 //            "card": a standard product card.
+//   filters  which of the shop's tabs it shows under (coffee, juices, shakes, lunch, pantry, christmas).
 //   rows     the things you can add (a single product has one row). Prices in pence.
 //   choices  options that apply to every row, like the milk for a coffee (delta in pence).
 //   image    a photo, relative to the site root. To use your own, drop a photo into
 //            assets/img/shop/ and point image.src at it (and image.webp, if you have one).
+//            fit: "contain" shows a product packshot whole, on the paper, instead of filling the frame.
 //   panel    what shows if there's no photo: a label in the café's colours.
 //   prices   menu prices come from Nati's menu; shelf prices marked "estimate" need confirming.
 window.NATI_CATALOGUE = [
   // ---------- Order ahead: from the counter ----------
   {
     id: "ginseng-latte",
+    filters: ["coffee"],
     section: "counter",
     layout: "signature",
     kicker: "The best-seller",
@@ -26,6 +29,7 @@ window.NATI_CATALOGUE = [
   },
   {
     id: "juices",
+    filters: ["juices"],
     section: "counter",
     layout: "list",
     kicker: "The juice bar",
@@ -40,11 +44,13 @@ window.NATI_CATALOGUE = [
   },
   {
     id: "shakes",
+    filters: ["shakes"],
     section: "counter",
     layout: "list",
     kicker: "After class",
     title: "Protein shakes",
     text: "With Motion Nutrition’s organic proteins. Pilates Circuit and Paola’s Body Barre are in the same building: time it for the end of your class.",
+    image: { src: "assets/img/shop/counter-2016.jpg", webp: "assets/img/shop/counter-2016.webp", w: 1400, h: 787, alt: "The chalkboard behind the counter, listing the protein shakes at £4.50 and the pressed juices at £4", focus: "45% 35%" },
     panel: { word: "After class", sub: "Seven protein shakes" },
     rows: [
       ["Grass-fed whey", "Motion Nutrition organic whey protein concentrate"],
@@ -58,6 +64,7 @@ window.NATI_CATALOGUE = [
   },
   {
     id: "coffee",
+    filters: ["coffee"],
     section: "counter",
     layout: "list",
     kicker: "Il caffè",
@@ -72,12 +79,13 @@ window.NATI_CATALOGUE = [
   },
   {
     id: "lunch-boxes",
+    filters: ["lunch"],
     section: "counter",
     layout: "list",
     kicker: "Lunch",
     title: "Lunch boxes",
     text: "Grains and pulses with amaranth and quinoa, topped how you like.",
-    image: { src: "assets/img/plate-765.jpg", webp: "assets/img/plate-765.webp", w: 765, h: 1020, alt: "Quinoa and grains with egg, peas, sweetcorn, carrot and broccoli", focus: "50% 60%" },
+    image: { src: "assets/img/shop/lunch-boxes.jpg", webp: "assets/img/shop/lunch-boxes.webp", w: 480, h: 640, alt: "Four of Nati’s lunch boxes: quinoa and lentils with prawns, chicken, and avocado with pomegranate", focus: "50% 62%" },
     rows: [
       ["Salmon", "Bulgur, lentils, quinoa, amaranth, petits pois, sweetcorn"],
       ["Pesto chicken", "Bulgur, lentils, amaranth, sweet potato"],
@@ -90,6 +98,7 @@ window.NATI_CATALOGUE = [
   // ---------- From the shelf ----------
   {
     id: "sauce",
+    filters: ["pantry"],
     section: "shelf",
     layout: "signature",
     kicker: "Nati’s own",
@@ -100,37 +109,40 @@ window.NATI_CATALOGUE = [
   },
   {
     id: "panettone",
+    filters: ["christmas", "pantry"],
     section: "shelf",
     layout: "signature",
     kicker: "For Christmas",
     title: "Tre Marie panettone",
-    text: "Il Panettone Milanese, in the striped box stacked on the crate by the window. Collect before Christmas Eve.",
-    image: { src: "assets/img/shop/panettone.jpg", webp: "assets/img/shop/panettone.webp", w: 300, h: 440, alt: "Tre Marie panettone boxes stacked on a wooden crate", focus: "50% 50%" },
+    text: "Il Panettone Milanese, with candied Sicilian and Calabrian orange peel, citron and sultanas, from the boxes stacked on the crate by the window. Collect before Christmas Eve.",
+    image: { src: "assets/img/shop/pack-panettone.jpg", webp: "assets/img/shop/pack-panettone.webp", w: 1200, h: 1500, alt: "A boxed Tre Marie Il Panettone Milanese", fit: "contain" },
     tag: "Seasonal",
     rows: [{ key: "panettone", title: "Tre Marie panettone, 1kg", price: 1800, estimate: true }],
   },
   {
     id: "guglielmo",
+    filters: ["coffee", "pantry"],
     section: "shelf",
     layout: "card",
     kicker: "Caffè",
-    title: "Caffè Guglielmo beans",
-    text: "The Italian coffee on the shelf by the window, for your own machine.",
-    image: { src: "assets/img/shop/shelf.jpg", webp: "assets/img/shop/shelf.webp", w: 400, h: 620, alt: "Bags of Caffè Guglielmo coffee on top of the shelf by the window", focus: "50% 6%" },
-    rows: [{ key: "guglielmo", title: "Caffè Guglielmo beans, 500g", price: 1150, estimate: true }],
+    title: "Caffè Guglielmo Bar 5 Stelle",
+    text: "The black bags on top of the shelf by the window: Guglielmo’s Bar 5 Stelle blend, roasted in Calabria, in whole beans for your own machine.",
+    image: { src: "assets/img/shop/pack-guglielmo.jpg", webp: "assets/img/shop/pack-guglielmo.webp", w: 1200, h: 900, alt: "A 1kg bag of Caffè Guglielmo Bar 5 Stelle coffee beans", fit: "contain" },
+    rows: [{ key: "guglielmo", title: "Caffè Guglielmo Bar 5 Stelle beans, 1kg", price: 2295, estimate: true }],
   },
   {
     id: "biscuits",
+    filters: ["pantry"],
     section: "shelf",
     layout: "card",
     kicker: "Biscotti",
-    title: "Italian biscuits",
-    text: "The breakfast biscuits from the shelf by the window.",
-    image: { src: "assets/img/shop/shelf.jpg", webp: "assets/img/shop/shelf.webp", w: 400, h: 620, alt: "The shelf by the window: Mulino Bianco and Pavesi biscuits, oat milk and jars", focus: "50% 62%" },
+    title: "Biscotti & fette",
+    text: "The Italian breakfast shelf by the window: biscuits, and the crisp toasted rusks every Italian kitchen keeps.",
+    image: { src: "assets/img/shop/pack-biscotti.jpg", webp: "assets/img/shop/pack-biscotti.webp", w: 1600, h: 1200, alt: "Mulino Bianco Cuor di Mela, Pavesi Gocciole Chocolate and Mulino Bianco Fette Integrali", fit: "contain" },
     rows: [
-      { key: "biscuits-cuor-di-mela", title: "Mulino Bianco Cuor di Mela", price: 350, estimate: true },
-      { key: "biscuits-integrali", title: "Mulino Bianco Integrali", price: 350, estimate: true },
-      { key: "biscuits-gocciole", title: "Pavesi Gocciole", price: 350, estimate: true },
+      { key: "biscuits-cuor-di-mela", title: "Mulino Bianco Cuor di Mela", note: "Apple-filled biscuits, 250g", price: 350, estimate: true },
+      { key: "biscuits-gocciole", title: "Pavesi Gocciole Chocolate", note: "Chocolate-chip biscuits, 500g", price: 450, estimate: true },
+      { key: "biscuits-fette-integrali", title: "Mulino Bianco Fette Integrali", note: "Wholemeal rusks, 315g", price: 350, estimate: true },
     ],
   },
 ];

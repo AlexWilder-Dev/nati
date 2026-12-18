@@ -66,7 +66,11 @@ window.NATI_COMMERCE = (() => {
       title: p.title,
       text: p.description || "",
       tag: tags.includes("seasonal") ? "Seasonal" : "",
-      image: img ? { src: `${img.url}${img.url.includes("?") ? "&" : "?"}width=1200`, w: img.width, h: img.height, alt: img.altText || p.title, remote: true } : null,
+      filters: (() => {
+        const f = tags.filter((t) => t.startsWith("filter:")).map((t) => t.slice(7).trim());
+        return f.length ? f : [(p.productType || "other").toLowerCase()];
+      })(),
+      image: img ? { src: `${img.url}${img.url.includes("?") ? "&" : "?"}width=1200`, w: img.width, h: img.height, alt: img.altText || p.title, remote: true, fit: tags.includes("photo") ? "cover" : "contain" } : null,
       panel: { word: p.title, sub: p.productType || "Nati’s" },
       rows,
       choices,

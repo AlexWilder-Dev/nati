@@ -15,8 +15,9 @@
 
     // Smooth scrolling on GSAP's clock, so scroll and animation never disagree.
     let lenis = null;
+    let guard = () => true; // the pacing below decides what each wheel or touch movement may do
     if (Lenis) {
-      lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+      lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, virtualScroll: (data) => guard(data) });
       window.__lenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -156,7 +157,7 @@
       ]);
       camera(tl, inside, [
         { at: 0.52, fx: 0.09, fy: 0.16, s: 2.6, mx: 0.5, my: 0.5 },
-        { at: 1, fx: 0.4, fy: 0.3, s: 1.04, mx: 0.5, my: 0.36, ease: "power2.out" },
+        { at: 1, fx: 0.4, fy: 0.3, s: 1.04, ax: 0.64, ay: 0.46, mx: 0.5, my: 0.34, ease: "power2.out" },
       ]);
       tl.fromTo(q(".veil"), { opacity: 1 }, { opacity: 0, duration: 0.14 }, 0.32)
         .fromTo(q(".in"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.54)
@@ -229,16 +230,17 @@
     }
 
     // ---------- Pacing ----------
-    // Not a scroll hijack: wheel, trackpad, touch and keys all scroll normally. But the story is
-    // a row of rest points, one per beat: inside each pinned scene, the food chapter and each of
-    // its cards, and the start of the close. When the scroll comes to rest it settles on the next
-    // one in the direction of travel, so one gesture is one beat and you never stop between two.
-    // A nudge past COMMIT of the screen carries on; anything smaller springs back. From the close
+    // The story is a row of rest points, one per beat: inside each pinned scene, the food chapter
+    // and each of its cards, and the start of the close. Inside the story, one gesture is one beat,
+    // however hard it is: a wheel flick, a trackpad swipe (with its long momentum tail) or a swipe
+    // on a phone moves to the next rest and no further. Everything else in that gesture is absorbed,
+    // so a hard flick can never skip a scene. A fresh gesture starts after a short pause, or when a
+    // new flick clearly takes over from a dying one. Keys step one beat at a time. From the close
     // onwards, scrolling is free.
     if (lenis && zones.length) {
-      const COMMIT = 0.08; // of the viewport height
-      const IDLE = 140;    // ms without input before settling
-      let rests = [], freeFrom = Infinity, dir = 1, timer = 0, snapping = false, touching = false, input = "wheel";
+      const QUIET = 240;   // ms without wheel input that ends a gesture
+      const SWIPE = 26;    // px a finger must travel before a swipe counts
+      let rests = [], freeFrom = Infinity, snapping = false, target = null, timer = 0;
       const pageTop = (el) => el.getBoundingClientRect().top + window.scrollY;
       const measure = () => {
         const vh = window.innerHeight, out = [];
@@ -255,62 +257,79 @@
         }
         if (close) out.push(pageTop(close));
         rests = [...new Set(out.map((v) => Math.max(0, Math.round(v))))].sort((a, b) => a - b);
-        freeFrom = rests[rests.length - 1] + 2;
+        freeFrom = rests[rests.length - 1];
       };
       ScrollTrigger.addEventListener("refresh", measure);
       measure();
 
       const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-      const glideTo = (target) => {
-        const dist = Math.abs(target - lenis.scroll);
-        if (dist < 2) return;
+      const glideTo = (to) => {
+        const dist = Math.abs(to - lenis.scroll);
+        target = to;
+        if (dist < 2) { target = null; return; }
         snapping = true;
-        const duration = Math.min(1.8, Math.max(0.7, (dist / window.innerHeight) * 0.7));
-        lenis.scrollTo(target, { duration, easing: ease, onComplete: () => { snapping = false; } });
+        const duration = Math.min(1.7, Math.max(0.75, (dist / window.innerHeight) * 0.7));
+        lenis.scrollTo(to, { duration, easing: ease, force: true, onComplete: () => { snapping = false; target = null; } });
       };
-      const settle = () => {
-        if (touching) return;
-        const y = typeof lenis.targetScroll === "number" ? lenis.targetScroll : lenis.scroll;
-        if (y >= freeFrom) return;
-        const commit = window.innerHeight * COMMIT;
-        let prev = rests[0], next = rests[rests.length - 1];
-        for (const r of rests) { if (r <= y) prev = r; if (r > y) { next = r; break; } }
-        if (Math.abs(y - prev) < 2) return glideTo(prev);
-        glideTo(dir > 0 ? (y - prev > commit ? next : prev) : (next - y > commit ? prev : next));
+      // The next beat from here in a direction, counting from where a glide is already heading.
+      const step = (d) => {
+        const from = target ?? lenis.scroll;
+        return d > 0 ? rests.find((r) => r > from + 4) : [...rests].reverse().find((r) => r < from - 4);
       };
-      const later = () => { clearTimeout(timer); timer = setTimeout(settle, IDLE); };
+      // Is this movement inside the story (paced) or below it (free)?
+      const paced = (d) => {
+        const y = target ?? lenis.scroll;
+        if (d > 0) return y < freeFrom - 2;
+        return y <= freeFrom + 2;
+      };
 
-      // One wheel or trackpad gesture moves at most one beat, however hard: clamp Lenis's target
-      // at the next rest. A long, continuous push (over ~0.9s) is let through to the beat after.
-      const gesture = { from: null, t: 0, last: 0 };
-      lenis.on("scroll", () => {
-        if (snapping || touching || input !== "wheel" || gesture.from === null) return;
-        const y = lenis.targetScroll;
-        if (y >= freeFrom || performance.now() - gesture.t > 900) return;
-        const next = dir > 0 ? rests.find((r) => r > gesture.from + 2) : [...rests].reverse().find((r) => r < gesture.from - 2);
-        if (next === undefined) return;
-        if ((dir > 0 && y > next) || (dir < 0 && y < next)) lenis.scrollTo(next, { lerp: 0.085, force: true });
-      });
+      const g = { last: 0, started: 0, abs: 0, dir: 0, touchAcc: 0, touchFired: false };
+      guard = ({ deltaY, event }) => {
+        if (!rests.length || !deltaY && !event.type.startsWith("touch")) return true;
+        const type = event.type;
+        if (type === "wheel") {
+          const d = Math.sign(deltaY);
+          if (!paced(d)) return true;
+          event.preventDefault();
+          const now = performance.now(), abs = Math.abs(deltaY);
+          const fresh = now - g.last > QUIET || d !== g.dir || (abs > 24 && abs > g.abs * 2.2 && now - g.started > 380);
+          g.last = now; g.abs = abs;
+          if (fresh) {
+            g.started = now; g.dir = d;
+            const to = step(d);
+            if (to !== undefined) glideTo(to);
+          }
+          return false;
+        }
+        if (type === "touchstart") { g.touchAcc = 0; g.touchFired = false; return true; }
+        if (type === "touchmove") {
+          g.touchAcc += deltaY;
+          const d = Math.sign(g.touchAcc);
+          if (!paced(d || 1)) return true;
+          if (event.cancelable) event.preventDefault();
+          if (!g.touchFired && Math.abs(g.touchAcc) > SWIPE) {
+            g.touchFired = true;
+            const to = step(d);
+            if (to !== undefined) glideTo(to);
+          }
+          return false;
+        }
+        // Lifting the finger mustn't cancel the glide a swipe has started.
+        if (type === "touchend" && (g.touchFired || snapping)) return false;
+        return true;
+      };
 
-      let lastY = window.scrollY;
-      window.addEventListener("wheel", (e) => {
-        const now = performance.now();
-        if (now - gesture.last > 220 || Math.sign(e.deltaY) !== dir) { gesture.from = lenis.scroll; gesture.t = now; }
-        gesture.last = now;
-        input = "wheel"; snapping = false;
-        if (e.deltaY) dir = Math.sign(e.deltaY);
-        later();
-      }, { passive: true });
-      window.addEventListener("touchstart", () => {
-        input = "touch"; touching = true; clearTimeout(timer);
-        if (snapping) { snapping = false; lenis.scrollTo(window.scrollY, { immediate: true, force: true }); }
-      }, { passive: true });
-      window.addEventListener("touchend", () => { touching = false; later(); }, { passive: true });
+      // Anything that moves the page another way (a scrollbar drag, find-in-page) settles on the
+      // nearest beat once it stops.
       window.addEventListener("scroll", () => {
-        const y = window.scrollY;
-        if (!snapping && input === "touch" && y !== lastY) dir = Math.sign(y - lastY);
-        lastY = y;
-        if (input === "touch" && !touching && !snapping) later();
+        if (snapping) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const y = lenis.scroll;
+          if (snapping || y >= freeFrom - 2) return;
+          const near = rests.reduce((b, r) => (Math.abs(r - y) < Math.abs(b - y) ? r : b), rests[0]);
+          if (Math.abs(near - y) > 2) glideTo(near);
+        }, 260);
       }, { passive: true });
 
       // Keys step one beat at a time through the story; normal scrolling below it.
@@ -318,16 +337,14 @@
         if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
         const t = e.target;
         if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
-        const y = lenis.scroll;
         const down = ["PageDown", "ArrowDown"].includes(e.key) || (e.key === " " && !e.shiftKey);
         const up = ["PageUp", "ArrowUp"].includes(e.key) || (e.key === " " && e.shiftKey);
         if (!down && !up) return;
-        if (down && y >= freeFrom - 2) return;
-        if (up && y > freeFrom + window.innerHeight * 0.5) return;
+        const d = down ? 1 : -1;
+        if (!paced(d)) return;
         e.preventDefault();
-        input = "key"; dir = down ? 1 : -1;
-        const target = down ? rests.find((r) => r > y + 4) : [...rests].reverse().find((r) => r < y - 4);
-        if (target !== undefined) glideTo(target);
+        const to = step(d);
+        if (to !== undefined) glideTo(to);
       });
       window.__rests = () => [{ rests }];
     }

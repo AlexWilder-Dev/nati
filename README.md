@@ -56,6 +56,10 @@ they’re in a class next door, so it’s ready when they come out.
   protein shakes, coffee & lattes (milk chosen once for the card) and lunch boxes.
 - **From the shelf:** Nati’s tomato pasta sauce and the Tre Marie panettone as signature pieces, then Caffè
   Guglielmo beans and Italian biscuits.
+- **Tabs:** a sticky row narrows the whole shop to All, Coffee, Juices, Shakes, Lunch, Pantry or Christmas,
+  each with a count. A tab is kept in the address, so `shop/#juices` opens on juices.
+  - **Local catalogue:** each product’s `filters` decide its tabs.
+  - **Shopify:** tags like `filter:coffee` decide them, and a new tag name makes a new tab.
 
 **Payment: Shopify.** The site is static, so it uses Shopify’s Storefront API, which needs no server of its own:
 - the basket goes to **Shopify’s secure checkout** (card, Apple Pay, Google Pay, emailed receipt)
@@ -81,9 +85,22 @@ cards are only entered on Shopify’s checkout.
 - **Shopify connected:** a product’s photo is its Shopify image.
 - **Not connected:** drop a photo into `assets/img/shop/` and point that product’s `image` at it in
   `catalogue.js`.
-- **No photo yet:** the product shows a label in the café’s colours (the tomato sauce and the shakes do now).
-- **Stand-ins:** the coffee, juice, lunch box, panettone and shelf images are from the café’s own photos. The
-  lunch box card shows a brunch plate until Nati sends a photo of a box.
+- **No photo yet:** the product shows a label in the café’s colours. Only the tomato sauce does now.
+- **Packshots:** packaged goods (panettone, Guglielmo beans, the biscuits) show the maker’s cut-out, set on
+  paper with `fit: "contain"`. In Shopify every image is treated as a packshot unless the product is tagged
+  `photo`, which makes it fill its frame instead.
+- **Where the images came from:**
+  - Coffee, juice, latte and shelf: the café’s own photos (2023).
+  - Lunch boxes and the shakes card (the counter and blackboard): the café’s 2016 photos on its old Wix site.
+  - Packshots: Tre Marie’s site (Galbusera), Guglielmo’s US distributor, and Barilla’s own uploads to Open
+    Food Facts and a retailer for the Mulino Bianco and Pavesi packs.
+  - Sources and caveats are in `research/photos/shop/SOURCES.md` and `research/photos/more/SOURCES.md`.
+- **Best guesses to confirm with Nati:**
+  - The café’s panettone boxes are the older striped Tre Marie design; the cake is the same.
+  - The Guglielmo blend is read from a low-resolution photo (Bar 5 Stelle, 1 kg).
+  - The “Integrali” on his shelf are Fette Integrali rusks.
+  - There is no photo of the sauce, a shake or the ginseng latte anywhere online, and Motion Nutrition no
+    longer sells whey, so those want his own photos.
 
 **Prices.** Counter prices are from Nati’s menu. Shelf prices (sauce, beans, biscuits, panettone) are
 **estimates** until he confirms them (`estimate: true` in `catalogue.js`).
@@ -97,8 +114,9 @@ probably out of date). The lattes and iced latte are from the blackboard in the 
 
 ## Photos
 
-Eight photographs: four from the council’s November 2023 feature on Nati, and four from the café’s NeoTaste and
-KnowFulham listings. None is licensed to us. Ask Nati (or the council) before this goes anywhere public, or
+The story uses eight photographs: four from the council’s November 2023 feature on Nati, and four from the
+café’s NeoTaste and KnowFulham listings. The shop adds the café’s 2016 photos and makers’ packshots (above).
+None is licensed to us. Ask Nati (or the council) before this goes anywhere public, or
 swap in his own. A new shoot would slot straight into the same scenes. The originals and where each came from
 are in `research/photos/` (`SOURCES.md`).
 

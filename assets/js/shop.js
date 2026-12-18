@@ -23,7 +23,7 @@
     if (p.image) {
       const src = p.image.remote ? p.image.src : ROOT + p.image.src;
       const webp = p.image.webp && !p.image.remote ? `<source type="image/webp" srcset="${ROOT + p.image.webp}">` : "";
-      return `<figure class="${cls}"><picture>${webp}<img src="${esc(src)}" alt="${esc(p.image.alt)}" width="${p.image.w || ""}" height="${p.image.h || ""}" loading="lazy" style="object-position:${p.image.focus || "50% 50%"}"></picture>${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</figure>`;
+      return `<figure class="${cls}${p.image.fit === "contain" ? " pack" : ""}"><picture>${webp}<img src="${esc(src)}" alt="${esc(p.image.alt)}" width="${p.image.w || ""}" height="${p.image.h || ""}" loading="lazy" style="object-position:${p.image.focus || "50% 50%"}"></picture>${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</figure>`;
     }
     const panel = p.panel || { word: p.title, sub: "Nati’s" };
     return `<figure class="${cls} panel" aria-hidden="true"><span class="panel-seal"><svg viewBox="0 0 32 36"><use href="${ROOT}assets/img/mark.svg#mark"/></svg></span><span class="panel-word">${esc(panel.word)}</span><span class="panel-sub">${esc(panel.sub)}</span>${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</figure>`;
@@ -86,6 +86,46 @@
     if (grid) grid.innerHTML = items.filter((p) => p.layout !== "signature").map(card).join("");
   }
   document.body.classList.toggle("shop-live", live);
+
+  // ---------- Tabs: narrow the shop to one kind of thing ----------
+  const LABELS = { coffee: "Coffee", juices: "Juices", shakes: "Shakes", lunch: "Lunch", pantry: "Pantry", christmas: "Christmas" };
+  const ORDER = Object.keys(LABELS);
+  const rank = (k) => (ORDER.includes(k) ? ORDER.indexOf(k) : 99);
+  const tabsEl = $("[data-filters]");
+  const keys = [...new Set(products.flatMap((p) => p.filters || []))].sort((a, b) => rank(a) - rank(b));
+  const things = (k) => products.filter((p) => k === "all" || (p.filters || []).includes(k)).reduce((n, p) => n + p.rows.length, 0);
+  const label = (k) => LABELS[k] || k.charAt(0).toUpperCase() + k.slice(1).replace(/[-_]/g, " ");
+  let current = "all";
+  if (tabsEl && keys.length > 1) {
+    tabsEl.innerHTML = `<div class="filters-inner">${["all", ...keys].map((k) => `<button type="button" class="filter" data-filter="${esc(k)}" aria-pressed="${k === "all"}">${k === "all" ? "All" : esc(label(k))}<small>${things(k)}</small></button>`).join("")}</div>`;
+  } else if (tabsEl) tabsEl.hidden = true;
+  const applyFilter = (k, { scroll = true, push = true } = {}) => {
+    if (k !== "all" && !keys.includes(k)) k = "all";
+    current = k;
+    for (const b of $$(".filter", tabsEl)) b.setAttribute("aria-pressed", String(b.dataset.filter === k));
+    const active = $(`.filter[data-filter="${k}"]`, tabsEl);
+    if (active) active.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    for (const el of $$("[data-product]")) {
+      const p = byId[el.dataset.product];
+      const show = k === "all" || (p.filters || []).includes(k);
+      el.classList.toggle("filtered-out", !show);
+      if (show) { el.classList.remove("filter-in"); void el.offsetWidth; el.classList.add("filter-in"); }
+    }
+    for (const sec of $$(".shop-section")) sec.hidden = !$$("[data-product]:not(.filtered-out)", sec).length;
+    for (const grid of $$("[data-grid]")) grid.classList.toggle("single", $$("[data-product]:not(.filtered-out)", grid).length === 1);
+    if (push) history.replaceState(null, "", k === "all" ? location.pathname + location.search : `#${k}`);
+    if (scroll && tabsEl) {
+      const y = tabsEl.getBoundingClientRect().top + window.scrollY - ($(".top") ? $(".top").offsetHeight : 64);
+      if (window.scrollY > y + 4 || k !== "all") window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  };
+  if (tabsEl) tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-filter]"); if (b) applyFilter(b.dataset.filter); });
+  // The doors at the top open their half of the shop with everything showing.
+  for (const d of $$(".door")) d.addEventListener("click", () => { if (current !== "all") applyFilter("all", { scroll: false }); });
+  const fromHash = location.hash.slice(1);
+  if (keys.includes(fromHash)) applyFilter(fromHash, { scroll: false, push: false });
+  window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (keys.includes(h)) applyFilter(h, { push: false }); });
+
 
   // Choices (milk) update the prices on their card.
   document.addEventListener("click", (e) => {

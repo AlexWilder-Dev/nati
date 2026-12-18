@@ -1,7 +1,6 @@
-/* Nati's Whole Foods: "A day at Nati's".
-   The home page is one story told on scroll, from half past seven to seven o'clock.
-   Each chapter holds the screen while the camera moves over Nati's own photographs,
-   and a clock in the top bar keeps the story's time. Without JavaScript, or with
+/* Nati's Whole Foods.
+   The home page is one story told on scroll: each scene holds the screen while the camera
+   moves over Nati's own photographs and its words come in. Without JavaScript, or with
    reduced motion, every scene shows its finished state and every word is there. */
 
 @font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 300; font-display: swap; src: url("../fonts/cormorant-garamond-latin-300-normal.woff2") format("woff2"); }
@@ -147,21 +146,28 @@ html:not(.motion) .seeds { display: none; }
 /* 1. Opening: the shopfront, then through the window */
 .s-open .stage { background: var(--paper); }
 .s-open .in { opacity: 0; }
-.s-open .veil { z-index: 2; background: radial-gradient(ellipse 70% 62% at 50% 50%, rgba(242, 236, 227, 0.9) 0%, rgba(242, 236, 227, 0.72) 45%, rgba(242, 236, 227, 0.18) 100%); }
-.s-open .copy { place-self: center; text-align: center; align-items: center; padding: 110px var(--gutter) 70px; color: var(--ink); }
-.s-open .beat { align-items: center; }
+.s-open .veil { z-index: 2; background: radial-gradient(ellipse 52% 46% at 50% 48%, rgba(242, 236, 227, 0.66) 0%, rgba(242, 236, 227, 0.4) 50%, rgba(242, 236, 227, 0) 100%); }
+.s-open .title .wordmark, .s-open .title .tagline, .s-open .title .kicker { text-shadow: 0 0 18px rgba(242, 236, 227, 0.85), 0 0 46px rgba(242, 236, 227, 0.6); }
+.s-open .copy { place-self: stretch; align-content: center; padding: 110px var(--gutter) 70px; color: var(--ink); }
+.s-open .title { justify-self: center; align-items: center; text-align: center; }
 .s-open .title .kicker { color: var(--rasp); }
 .wordmark { font: 300 clamp(4.6rem, 15vw, 13rem)/0.9 var(--caps); letter-spacing: 0.16em; text-transform: uppercase; margin-right: -0.16em; }
 .tagline { font: italic 400 clamp(1.25rem, 2.2vw, 1.8rem)/1.3 var(--serif); }
 .cue { margin-top: 34px; display: inline-flex; flex-direction: column; align-items: center; gap: 12px; font: 600 0.62rem var(--caps); letter-spacing: 0.32em; text-transform: uppercase; }
 .cue i { width: 1px; height: 54px; background: currentColor; transform-origin: top; animation: cue 2.2s ease-in-out infinite; }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
-.s-open .b1 { color: var(--cream); max-width: 40rem; }
+.s-open .b1 { justify-self: start; align-items: flex-start; text-align: left; color: var(--cream); max-width: 34rem; }
+.s-open .b1 .facts { flex-direction: column; align-items: flex-start; gap: 9px; margin-top: 10px; padding-left: 16px; border-left: 1px solid var(--rasp-hi); }
+.s-open .b1 .facts li::before { content: none; }
 .s-open .b1 .say, .s-open .b1 .note { text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55); }
 .s-open .b1 .note { max-width: 40ch; }
 .facts { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
 .facts li + li::before { content: "·"; margin-right: 22px; opacity: 0.6; }
-.s-open .shade { z-index: 2; background: radial-gradient(ellipse at 50% 55%, rgba(20, 15, 13, 0.25), rgba(20, 15, 13, 0.7)); opacity: 0; }
+.s-open .shade { z-index: 2; background: linear-gradient(90deg, rgba(20, 15, 13, 0.84) 0%, rgba(20, 15, 13, 0.58) 34%, rgba(20, 15, 13, 0.12) 68%, rgba(20, 15, 13, 0.05) 100%); opacity: 0; }
+@media (max-width: 860px) {
+  .s-open .shade { background: linear-gradient(180deg, rgba(20, 15, 13, 0.1) 0%, rgba(20, 15, 13, 0.3) 40%, rgba(20, 15, 13, 0.9) 100%); }
+  .s-open .b1 { align-self: end; padding-bottom: 10px; }
+}
 
 /* Photographs, with the camera on them */
 .s-nati .stage, .s-juice .stage, .s-coffee .stage, .s-room .stage { background: var(--night); }
@@ -415,3 +421,26 @@ html.locked { overflow: hidden; }
 /* The seal: the pomegranate on raspberry, as on the fascia */
 .seal { width: 42px; height: 42px; display: grid; place-items: center; background: var(--rasp); color: #fff; border-radius: 3px; flex: none; }
 .seal svg { width: 20px; height: 23px; }
+
+/* ---------- Shop tabs ---------- */
+.filters { position: sticky; top: var(--topbar, 64px); z-index: 30; margin-top: clamp(50px, 7vw, 90px); background: rgba(242, 236, 227, 0.94); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-top: 1px solid rgba(31, 27, 25, 0.1); border-bottom: 1px solid rgba(31, 27, 25, 0.1); }
+.filters[hidden] { display: none; }
+.filters-inner { max-width: 1240px; margin: 0 auto; padding: 12px var(--gutter); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.filters-inner::-webkit-scrollbar { display: none; }
+.filter { flex: none; display: inline-flex; align-items: center; gap: 8px; font: 600 0.66rem var(--caps); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid rgba(31, 27, 25, 0.28); border-radius: 999px; padding: 11px 16px 9px; cursor: pointer; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+.filter small { font: 500 0.95rem var(--serif); letter-spacing: 0; text-transform: none; opacity: 0.6; margin-top: -2px; }
+.filter:hover { border-color: var(--ink); }
+.filter[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+.filter[aria-pressed="true"] small { opacity: 0.75; }
+.shop-section[hidden] { display: none; }
+.shop-grid.single { columns: 1; max-width: 620px; margin-inline: auto; }
+.filtered-out { display: none !important; }
+.filter-in { animation: filter-in 0.55s var(--ease) both; }
+@keyframes filter-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.filters + .shop-section { padding-top: clamp(60px, 8vw, 110px); }
+
+/* Packshots: the product whole, standing on the paper */
+.pack { background: radial-gradient(ellipse at 50% 42%, #fbf8f3 0%, var(--paper-2) 78%); }
+.pack img { object-fit: contain !important; mix-blend-mode: multiply; padding: 7%; }
+.sig-media.pack img { padding: 9%; }
+.sig:hover .sig-media.pack img, .pcard:hover .pcard-media.pack img { transform: scale(1.03) translateY(-1%); }

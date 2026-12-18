@@ -9,6 +9,10 @@
 //   counter / shelf          which part of the shop it sits in (shelf if untagged)
 //   signature / list         a large feature card, or a card holding a list (one row per variant)
 //   seasonal                 adds a "Seasonal" label
+//   photo                    show the product's image edge to edge (a photograph), rather than whole on
+//                            the paper (a packshot on white, the default)
+//   filter:coffee            which tab(s) it shows under: coffee, juices, shakes, lunch, pantry,
+//                            christmas, or any new name (a tab appears for it). Product type if untagged.
 // Payment happens on Shopify's own checkout (card, Apple Pay, Google Pay), and the collection
 // time chosen here arrives on the order as a note.
 //
