@@ -1,5 +1,5 @@
 // After each deploy: walk the story on a phone and a desktop, rest point by rest point,
-// then the menu and the shop (add, choose a time, place a demo order). Fails if a beat
+// then the menu and the shop (add, choose a time, pay, finish a demo order). Fails if a beat
 // shows no words, a script errors, or a file on the site 404s.
 // Usage: node scripts/check-live.mjs https://alexwilder-dev.github.io/nati/
 // Locally, point it at any Chromium: CHROMIUM_PATH=/path/to/chrome node scripts/check-live.mjs URL
@@ -16,7 +16,7 @@ for (const phone of [true, false]) {
     phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } },
   )
   const page = await context.newPage()
-  await page.addInitScript(() => { localStorage.setItem('me', '1'); localStorage.removeItem('natis-basket-v2') })
+  await page.addInitScript(() => { localStorage.setItem('me', '1'); localStorage.removeItem('natis-basket-v3') })
   page.on('pageerror', (e) => failures.push(`${label}: script error: ${e.message}`))
   page.on('response', (r) => {
     if (r.url().startsWith(origin) && r.status() >= 400) failures.push(`${label}: ${r.status()} ${r.url()}`)
@@ -46,22 +46,26 @@ for (const phone of [true, false]) {
   console.log(`${dishes > 40 ? 'ok  ' : 'FAIL'} ${label} menu: ${dishes} lines`)
   if (dishes <= 40) failures.push(`${label}: menu shows ${dishes} lines`)
 
-  // The shop: add two things, choose a time, place a demo order.
+  // The shop: every card draws, add two things, choose a time, pay, finish the demo order.
   await page.goto(site + 'shop/', { waitUntil: 'networkidle' })
-  await page.locator('.item[data-id="juice"] .add').click()
-  await page.locator('.item[data-id="sauce"] .add').click()
+  const cards = await page.locator('[data-product]').count()
+  console.log(`${cards >= 9 ? 'ok  ' : 'FAIL'} ${label} shop: ${cards} products`)
+  if (cards < 9) failures.push(`${label}: the shop drew ${cards} products`)
+  await page.locator('[data-product="juices"] [data-add="0"]').click()
+  await page.locator('[data-product="sauce"] [data-add="0"]').click()
   await page.locator('.basket-bar').click()
   await page.waitForTimeout(600)
-  const slots = await page.locator('[data-slots] .chip').count()
-  if (!slots) {
-    const days = await page.locator('[data-days] .chip').count()
-    if (days > 1) await page.locator('[data-days] .chip').nth(1).click()
-  }
+  if ((await page.locator('[data-days] .chip').count()) > 1) await page.locator('[data-days] .chip').nth(1).click()
   await page.locator('[data-slots] .chip').first().click()
-  await page.fill('[data-collect] input[name=name]', 'Live Check')
-  await page.fill('[data-collect] input[name=phone]', '07700 900000')
-  await page.locator('[data-collect] button[type=submit]').click()
-  await page.waitForTimeout(500)
+  await page.locator('[data-pay]').click()
+  await page.waitForTimeout(600)
+  const payStep = await page.locator('[data-step="pay"]:not([hidden])').count()
+  console.log(`${payStep ? 'ok  ' : 'FAIL'} ${label} payment step`)
+  if (!payStep) failures.push(`${label}: Pay didn't open the payment step`)
+  else {
+    await page.locator('[data-demo-pay]').click()
+    await page.waitForTimeout(500)
+  }
   const ticket = await page.locator('.ticket').count()
   console.log(`${ticket ? 'ok  ' : 'FAIL'} ${label} demo order`)
   if (!ticket) failures.push(`${label}: the demo order didn't confirm`)

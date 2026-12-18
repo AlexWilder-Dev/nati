@@ -1,83 +1,142 @@
-// Nati's shop: order ahead, collect at the counter, pay there. The basket lives in this
-// browser only; placing an order shows a confirmation and sends nothing.
-(() => {
+// Nati's shop: draws the products, keeps the basket, and takes it to payment.
+// Order ahead (coffee, juices, shakes, lunch boxes) and shelf items are all paid for in advance
+// and collected from the counter at a time chosen here.
+(async () => {
   const { HOURS, DAYS, london, mins } = window.NATI;
-  const STORE = "natis-basket-v2";
-  const money = (p) => `£${(p / 100).toFixed(2).replace(/\.00$/, "")}`;
+  const commerce = window.NATI_COMMERCE;
+  const ROOT = "../";
+  const STORE = "natis-basket-v3";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let currency = "GBP";
+  const money = (p) => new Intl.NumberFormat("en-GB", { style: "currency", currency, minimumFractionDigits: 2 }).format(p / 100);
+  const extra = (p) => (p < 100 && currency === "GBP" ? `+${p}p` : `+${money(p)}`);
 
-  let lines = [];
-  try { lines = JSON.parse(localStorage.getItem(STORE) || "[]").filter((l) => l && l.key && l.qty > 0); } catch { lines = []; }
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(lines)); } catch {} };
+  // ---------- Products ----------
+  const { products, live } = await commerce.catalogue();
+  if (products[0]) currency = products[0].currency || "GBP";
+  const byId = Object.fromEntries(products.map((p) => [p.id, p]));
+  const chosen = Object.fromEntries(products.map((p) => [p.id, Object.fromEntries((p.choices || []).map((c) => [c.name, c.values[0][0]]))]));
 
-  const bar = $(".basket-bar");
-  const panel = $("#basket");
-  const linesEl = $("[data-lines]");
-  const form = $("[data-collect]");
-  const done = $("[data-done]");
-
-  // ---------- Adding ----------
-  for (const li of $$(".item")) {
-    const btn = $(".add", li);
-    btn.addEventListener("click", () => {
-      const options = $$("select", li).map((s) => s.value);
-      const extra = options.reduce((n, o) => n + (/\+50p/.test(o) ? 50 : 0), 0);
-      const detail = options.map((o) => o.replace(/ \+50p$/, "")).filter((o) => o !== "Cow’s milk").join(", ");
-      const key = [li.dataset.id, ...options].join("|");
-      const found = lines.find((l) => l.key === key);
-      if (found) found.qty = Math.min(20, found.qty + 1);
-      else lines.push({ key, name: li.dataset.name, detail, unit: Number(li.dataset.price) + extra, qty: 1 });
-      save();
-      render();
-      btn.textContent = "Added";
-      btn.classList.add("added");
-      setTimeout(() => { btn.textContent = "Add"; btn.classList.remove("added"); }, 1400);
-    });
-  }
-
-  // ---------- Collection times: every 15 minutes, from 20 minutes ahead to 15 before close ----------
-  const days = () => {
-    const now = london(), out = [];
-    for (let i = 0; i < 8 && out.length < 4; i++) {
-      const d = DAYS[(now.day + i) % 7];
-      const [o, c] = HOURS[d].map(mins);
-      const from = i === 0 ? Math.max(o, Math.ceil((now.minutes + 20) / 15) * 15) : o;
-      const slots = [];
-      for (let m = from; m <= c - 15; m += 15) slots.push(m);
-      if (!slots.length) continue;
-      const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(new Date(Date.now() + i * 864e5));
-      out.push({ label, slots });
+  const media = (p, cls) => {
+    if (p.image) {
+      const src = p.image.remote ? p.image.src : ROOT + p.image.src;
+      const webp = p.image.webp && !p.image.remote ? `<source type="image/webp" srcset="${ROOT + p.image.webp}">` : "";
+      return `<figure class="${cls}"><picture>${webp}<img src="${esc(src)}" alt="${esc(p.image.alt)}" width="${p.image.w || ""}" height="${p.image.h || ""}" loading="lazy" style="object-position:${p.image.focus || "50% 50%"}"></picture>${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</figure>`;
     }
-    return out;
+    const panel = p.panel || { word: p.title, sub: "Nati’s" };
+    return `<figure class="${cls} panel" aria-hidden="true"><span class="panel-seal"><svg viewBox="0 0 32 36"><use href="${ROOT}assets/img/mark.svg#mark"/></svg></span><span class="panel-word">${esc(panel.word)}</span><span class="panel-sub">${esc(panel.sub)}</span>${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</figure>`;
   };
-  const clock = (m) => { const h = Math.floor(m / 60), mm = m % 60, h12 = h % 12 || 12; return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`; };
-  let dayIdx = 0, slot = null, dayList = [];
-  const renderTimes = () => {
-    dayList = days();
-    const dEl = $("[data-days]"), sEl = $("[data-slots]");
-    dEl.innerHTML = dayList.map((d, i) => `<button type="button" class="chip" aria-pressed="${i === dayIdx}" data-day="${i}">${d.label}</button>`).join("");
-    const d = dayList[dayIdx];
-    sEl.innerHTML = d ? d.slots.map((m) => `<button type="button" class="chip" aria-pressed="${m === slot}" data-slot="${m}">${clock(m)}</button>`).join("") : "";
+  const choiceUI = (p) => (p.choices || []).map((c) => `
+    <div class="choice" role="radiogroup" aria-label="${esc(c.name)}" data-choice="${esc(c.name)}">
+      <span class="choice-name">${esc(c.name)}</span>
+      ${c.values.map(([label, delta]) => `<button type="button" class="chip" role="radio" aria-checked="${chosen[p.id][c.name] === label}" data-value="${esc(label)}">${esc(label)}${delta ? ` <small>${extra(delta)}</small>` : ""}</button>`).join("")}
+    </div>`).join("");
+  const priceOf = (p, row) => (p.resolve(row, chosen[p.id]) || { price: row.price }).price;
+  const rowsUI = (p) => `<ul class="rows">${p.rows.map((r, i) => `
+    <li${r.soldOut ? ' class="sold"' : ""}>
+      <div class="row-name"><b>${esc(r.title)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ""}</div>
+      <span class="row-price" data-price="${i}">${money(priceOf(p, r))}</span>
+      <button type="button" class="plus" data-add="${i}" aria-label="Add ${esc(r.title)}"${r.soldOut ? " disabled" : ""}>${r.soldOut ? "Sold out" : "Add"}</button>
+    </li>`).join("")}</ul>`;
+
+  const card = (p) => {
+    if (p.layout === "signature") {
+      const single = p.rows.length === 1;
+      return `<article class="sig" data-product="${esc(p.id)}">
+        ${media(p, "sig-media")}
+        <div class="sig-body">
+          <p class="kicker">${esc(p.kicker)}</p>
+          <h3>${esc(p.title)}</h3>
+          <p class="sig-text">${esc(p.text)}</p>
+          ${choiceUI(p)}
+          ${single ? `<div class="sig-buy"><span class="sig-price" data-price="0">${money(priceOf(p, p.rows[0]))}</span><button type="button" class="add" data-add="0"${p.rows[0].soldOut ? " disabled" : ""}>${p.rows[0].soldOut ? "Sold out" : "Add to order"}</button></div>` : rowsUI(p)}
+        </div>
+      </article>`;
+    }
+    if (p.layout === "list") {
+      return `<article class="lcard" data-product="${esc(p.id)}">
+        ${media(p, "lcard-media")}
+        <div class="lcard-body">
+          <p class="kicker">${esc(p.kicker)}</p>
+          <h3>${esc(p.title)}</h3>
+          <p class="lcard-text">${esc(p.text)}</p>
+          ${choiceUI(p)}
+          ${rowsUI(p)}
+        </div>
+      </article>`;
+    }
+    return `<article class="pcard" data-product="${esc(p.id)}">
+      ${media(p, "pcard-media")}
+      <div class="pcard-body">
+        <p class="kicker">${esc(p.kicker)}</p>
+        <h3>${esc(p.title)}</h3>
+        <p class="pcard-text">${esc(p.text)}</p>
+        ${choiceUI(p)}
+        ${p.rows.length > 1 ? rowsUI(p) : `<div class="sig-buy"><span class="sig-price" data-price="0">${money(priceOf(p, p.rows[0]))}</span><button type="button" class="add" data-add="0"${p.rows[0].soldOut ? " disabled" : ""}>${p.rows[0].soldOut ? "Sold out" : "Add"}</button></div>`}
+      </div>
+    </article>`;
   };
-  $("[data-days]").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (!b) return; dayIdx = Number(b.dataset.day); slot = null; renderTimes(); });
-  $("[data-slots]").addEventListener("click", (e) => { const b = e.target.closest("[data-slot]"); if (!b) return; slot = Number(b.dataset.slot); renderTimes(); $("[data-error-slot]").hidden = true; });
+
+  for (const section of ["counter", "shelf"]) {
+    const items = products.filter((p) => p.section === section);
+    const sig = $(`#${section} [data-sig]`), grid = $(`#${section} [data-grid]`);
+    if (sig) sig.innerHTML = items.filter((p) => p.layout === "signature").map(card).join("");
+    if (grid) grid.innerHTML = items.filter((p) => p.layout !== "signature").map(card).join("");
+  }
+  document.body.classList.toggle("shop-live", live);
+
+  // Choices (milk) update the prices on their card.
+  document.addEventListener("click", (e) => {
+    const chip = e.target.closest(".choice .chip");
+    if (!chip) return;
+    const art = chip.closest("[data-product]"), p = byId[art.dataset.product], group = chip.closest("[data-choice]");
+    chosen[p.id][group.dataset.choice] = chip.dataset.value;
+    for (const c of $$(".chip", group)) c.setAttribute("aria-checked", String(c === chip));
+    for (const el of $$("[data-price]", art)) el.textContent = money(priceOf(p, p.rows[Number(el.dataset.price)]));
+  });
 
   // ---------- The basket ----------
-  const render = () => {
-    const count = lines.reduce((n, l) => n + l.qty, 0);
-    const total = lines.reduce((n, l) => n + l.qty * l.unit, 0);
-    bar.hidden = count === 0;
-    $("[data-basket-count]").textContent = `${count} item${count === 1 ? "" : "s"}`;
-    $("[data-basket-total]").textContent = money(total);
-    for (const a of $$(".links [data-open-basket]")) a.textContent = count ? `Basket · ${count}` : "Basket";
-    $("[data-total]").textContent = money(total);
-    $("[data-empty]").hidden = count > 0;
-    form.hidden = count === 0 || !done.hidden;
+  let lines = [];
+  try { lines = JSON.parse(localStorage.getItem(STORE) || "[]").filter((l) => l && l.id && l.qty > 0); } catch { lines = []; }
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(lines)); } catch {} };
+  const total = () => lines.reduce((n, l) => n + l.qty * l.unit, 0);
+  const count = () => lines.reduce((n, l) => n + l.qty, 0);
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-add]");
+    if (!btn) return;
+    const art = btn.closest("[data-product]"), p = byId[art.dataset.product], row = p.rows[Number(btn.dataset.add)];
+    const v = p.resolve(row, chosen[p.id]);
+    if (!v || v.available === false) return;
+    const detail = (p.choices || []).map((c) => chosen[p.id][c.name]).filter((x) => x && !/^cow/i.test(x)).join(", ");
+    const name = p.rows.length > 1 ? `${row.title}` : p.title;
+    const found = lines.find((l) => l.id === v.id);
+    if (found) found.qty = Math.min(20, found.qty + 1);
+    else lines.push({ id: v.id, product: p.id, name, kind: p.kicker, detail, unit: v.price, qty: 1 });
+    save();
+    renderBasket();
+    const was = btn.textContent;
+    btn.textContent = "Added";
+    btn.classList.add("added");
+    setTimeout(() => { btn.textContent = was; btn.classList.remove("added"); }, 1300);
+  });
+
+  const bar = $(".basket-bar"), panel = $("#basket"), linesEl = $("[data-lines]");
+  const renderBasket = () => {
+    const n = count();
+    bar.hidden = n === 0;
+    $("[data-basket-count]").textContent = `${n} item${n === 1 ? "" : "s"}`;
+    $("[data-basket-total]").textContent = money(total());
+    for (const a of $$(".links [data-open-basket]")) a.textContent = n ? `Basket · ${n}` : "Basket";
+    for (const el of $$("[data-total]")) el.textContent = money(total());
+    $("[data-empty]").hidden = n > 0;
+    $("[data-order]").hidden = n === 0;
     linesEl.innerHTML = lines.map((l, i) => `
       <li>
-        <div><b>${l.name}</b>${l.detail ? `<small>${l.detail}</small>` : ""}</div>
-        <div class="qty" role="group" aria-label="Quantity of ${l.name}">
+        <div><b>${esc(l.name)}</b>${l.detail ? `<small>${esc(l.detail)}</small>` : ""}</div>
+        <div class="qty" role="group" aria-label="Quantity of ${esc(l.name)}">
           <button type="button" data-dec="${i}" aria-label="One fewer">−</button><span>${l.qty}</span><button type="button" data-inc="${i}" aria-label="One more">+</button>
         </div>
         <span class="line-price">${money(l.unit * l.qty)}</span>
@@ -87,15 +146,45 @@
     const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
     if (inc) lines[Number(inc.dataset.inc)].qty = Math.min(20, lines[Number(inc.dataset.inc)].qty + 1);
     if (dec) { const i = Number(dec.dataset.dec); lines[i].qty -= 1; if (lines[i].qty <= 0) lines.splice(i, 1); }
-    if (inc || dec) { save(); render(); }
+    if (inc || dec) { save(); renderBasket(); }
   });
 
+  // ---------- Collection: every 15 minutes, from 20 minutes ahead to 15 before close ----------
+  const clock = (m) => { const h = Math.floor(m / 60), mm = m % 60, h12 = h % 12 || 12; return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`; };
+  const days = () => {
+    const now = london(), out = [];
+    for (let i = 0; i < 8 && out.length < 4; i++) {
+      const d = DAYS[(now.day + i) % 7];
+      const [o, c] = HOURS[d].map(mins);
+      const from = i === 0 ? Math.max(o, Math.ceil((now.minutes + 20) / 15) * 15) : o;
+      const slots = [];
+      for (let m = from; m <= c - 15; m += 15) slots.push(m);
+      if (!slots.length) continue;
+      const date = new Date(Date.now() + i * 864e5);
+      const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "Europe/London" }).format(date);
+      const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(date);
+      out.push({ label, iso, slots });
+    }
+    return out;
+  };
+  let dayList = [], dayIdx = 0, slot = null;
+  const renderTimes = () => {
+    dayList = days();
+    $("[data-days]").innerHTML = dayList.map((d, i) => `<button type="button" class="chip" aria-pressed="${i === dayIdx}" data-day="${i}">${d.label}</button>`).join("");
+    const d = dayList[dayIdx];
+    $("[data-slots]").innerHTML = d ? d.slots.map((m) => `<button type="button" class="chip" aria-pressed="${m === slot}" data-slot="${m}">${clock(m)}</button>`).join("") : "";
+  };
+  $("[data-days]").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (!b) return; dayIdx = Number(b.dataset.day); slot = null; renderTimes(); });
+  $("[data-slots]").addEventListener("click", (e) => { const b = e.target.closest("[data-slot]"); if (!b) return; slot = Number(b.dataset.slot); renderTimes(); $("[data-error-slot]").hidden = true; });
+
+  // ---------- Opening and closing the basket ----------
   let lastFocus = null;
+  const show = (step) => { for (const s of $$("[data-step]")) s.hidden = s.dataset.step !== step; };
   const open = () => {
     lastFocus = document.activeElement;
-    done.hidden = true;
+    show("basket");
     renderTimes();
-    render();
+    renderBasket();
     panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add("open"));
     document.documentElement.classList.add("locked");
@@ -111,33 +200,50 @@
   for (const b of $$("[data-close-basket]")) b.addEventListener("click", shut);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) shut(); });
 
-  // ---------- Placing an order ----------
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = form.name.value.trim(), phone = form.phone.value.replace(/[^\d+]/g, "").replace(/^\+44/, "0");
-    const bad = { slot: slot === null, name: name.length < 2, phone: phone.length < 10 };
-    $("[data-error-slot]").hidden = !bad.slot;
-    $("[data-error-name]").hidden = !bad.name;
-    $("[data-error-phone]").hidden = !bad.phone;
-    if (bad.slot) return $("[data-slots]").scrollIntoView({ block: "center", behavior: "smooth" });
-    if (bad.name) return form.name.focus();
-    if (bad.phone) return form.phone.focus();
-    const total = lines.reduce((n, l) => n + l.qty * l.unit, 0);
-    const ref = `N${Math.floor(1000 + Math.random() * 9000)}`;
-    const when = `${dayList[dayIdx].label}, ${clock(slot)}`;
-    done.innerHTML = `
+  // ---------- Payment ----------
+  const collectLabel = () => `${dayList[dayIdx].label} (${dayList[dayIdx].iso}), ${clock(slot)}`;
+  const confirm = (ref) => {
+    const d = dayList[dayIdx], when = `${d.label === "Today" ? "today" : d.label === "Tomorrow" ? "tomorrow" : `on ${d.label}`} at ${clock(slot)}`;
+    $("[data-done]").innerHTML = `
       <p class="kicker it">Grazie</p>
-      <h3>See you ${dayList[dayIdx].label === "Today" ? "at" : dayList[dayIdx].label.toLowerCase() === "tomorrow" ? "tomorrow at" : `on ${dayList[dayIdx].label} at`} ${clock(slot)}, ${name.split(" ")[0]}.</h3>
-      <p>${form.class.checked ? "It’ll be ready when your class ends. Come straight through." : "It’ll be waiting at the counter. Give your name and pay when you collect."}</p>
-      <div class="ticket"><b>${ref}</b><span>${when}</span>${lines.map((l) => `<span>${l.qty} × ${l.name}${l.detail ? ` (${l.detail})` : ""}<em>${money(l.qty * l.unit)}</em></span>`).join("")}<span class="sum">To pay at the counter<em>${money(total)}</em></span></div>
-      <p class="fine">A demonstration: no order has been sent to Nati’s and nothing has been charged.</p>`;
-    lines = []; save();
-    done.hidden = false;
-    form.reset(); slot = null;
-    render();
-    form.hidden = true;
-    $("[data-empty]").hidden = true;
+      <h3>Paid. See you ${when}.</h3>
+      <p>${$("[name=class]").checked ? "It’ll be ready when your class ends. Come straight through to the counter." : "It’ll be waiting at the counter. Just give your order number."}</p>
+      <div class="ticket"><b>${ref}</b><span>Collect ${esc(collectLabel())}</span>${lines.map((l) => `<span>${l.qty} × ${esc(l.name)}${l.detail ? ` (${esc(l.detail)})` : ""}<em>${money(l.qty * l.unit)}</em></span>`).join("")}<span class="sum">Paid<em>${money(total())}</em></span></div>
+      <p class="fine">A demonstration: Nati’s Shopify store isn’t connected yet, so nothing was charged or sent.</p>`;
+    lines = [];
+    save();
+    renderBasket();
+    show("done");
+  };
+  $("[data-pay]").addEventListener("click", async (e) => {
+    if (slot === null) {
+      $("[data-error-slot]").hidden = false;
+      $("[data-slots]").scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    const btn = e.currentTarget, label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Opening secure checkout…";
+    $("[data-error-pay]").hidden = true;
+    try {
+      const result = await commerce.checkout({
+        lines: lines.map((l) => ({ id: l.id, qty: l.qty })),
+        attributes: { "Collect": collectLabel(), "After class": $("[name=class]").checked ? "Yes" : "No" },
+        note: `Collect ${collectLabel()}${$("[name=class]").checked ? ", after a class next door" : ""}. Ordered on the website.`,
+      });
+      if (result.url) { window.location.href = result.url; return; }
+      show("pay");
+    } catch (err) {
+      console.error(err);
+      $("[data-error-pay]").hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
   });
+  $("[data-demo-pay]").addEventListener("click", () => confirm(`N${Math.floor(1000 + Math.random() * 9000)}`));
+  $("[data-back]").addEventListener("click", () => show("basket"));
 
-  render();
+  renderBasket();
+  if (location.hash === "#basket") open();
 })();

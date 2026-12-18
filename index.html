@@ -52,14 +52,10 @@
     <svg class="mark" viewBox="0 0 32 36" aria-hidden="true"><use href="assets/img/mark.svg#mark"/></svg>
     <span class="brand-name">Nati’s</span>
   </a>
-  <div class="clock" aria-hidden="true">
-    <svg viewBox="0 0 30 30"><circle class="face" cx="15" cy="15" r="13"/><line class="hand h" x1="15" y1="15" x2="15" y2="8"/><line class="hand m" x1="15" y1="15" x2="15" y2="4"/></svg>
-    <span><span data-clock>07:30</span><small data-chapter>Opening</small></span>
-  </div>
   <nav class="links" aria-label="Main">
     <a href="menu/">Menu</a>
     <a href="shop/">Shop</a>
-    <a class="pill" href="shop/">Order ahead</a>
+    <a class="pill" href="shop/#counter">Order ahead</a>
   </nav>
 </header>
 
@@ -67,8 +63,8 @@
 
 <main id="main">
 
-  <!-- 1. Opening: the corner of Fulham High Street, then through the window -->
-  <section class="scene pinned s-open" style="--len:400vh" data-chapter="Opening" data-t0="450" data-t1="452" data-theme="light">
+  <!-- 1. The corner of Fulham High Street, then in through the window -->
+  <section class="scene pinned s-open" style="--len:340vh">
     <div class="stage">
       <div class="layer shot out">
         <picture><source type="image/webp" srcset="assets/img/front-1200.webp"><img src="assets/img/front-1200.jpg" width="1200" height="799" alt="The corner shopfront at 2 Fulham High Street: raspberry signs reading Nati’s Whole Foods and Coffee, Pressed Juices, Protein Shakes, the Nati’s lettering on the window, and pink bistro chairs on the pavement" fetchpriority="high"></picture>
@@ -85,38 +81,19 @@
           <p class="tagline">Coffee, pressed juices and protein shakes, by Putney Bridge.</p>
           <span class="cue">Scroll<i></i></span>
         </div>
-        <div class="beat b1"><h2 class="say">Half past seven.</h2><p class="note">2 Fulham High Street, by Putney Bridge. The doors open.</p></div>
-        <div class="beat b2"><h2 class="say">Come in.</h2><p class="note">Sofas, books, records on the walls, and fresh fruit lining the counter, waiting for the juicer.</p></div>
+        <div class="beat b1">
+          <h2 class="say">Come in.</h2>
+          <p class="note">A wholefoods café and juice bar on Fulham High Street since 2016. Brunch all day, lunch boxes, pressed juices, protein shakes and Italian coffee, with gluten-free bread and pasta always on.</p>
+          <ul class="facts">
+            <li>Mon–Fri 7:30am–7pm</li><li>Sat–Sun 8am–5pm</li><li>Putney Bridge, 4 min</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. A line from Nati -->
-  <section class="poem" aria-label="A word from Nati">
-    <p class="kicker it">Buongiorno</p>
-    <blockquote>
-      <p><span>When you believe in something,</span> <em>that energy connects to other people.</em></p>
-    </blockquote>
-    <p class="seal" aria-hidden="true"><svg viewBox="0 0 32 36"><use href="assets/img/mark.svg#mark"/></svg></p>
-    <p class="caption">Natale Algieri</p>
-  </section>
-
-  <!-- 3. The machine -->
-  <section class="scene pinned s-coffee" style="--len:340vh" data-chapter="The machine" data-t0="465" data-t1="510" data-theme="dark">
-    <div class="stage">
-      <div class="layer shot cam">
-        <picture><source type="image/webp" srcset="assets/img/coffee-1200.webp"><img src="assets/img/coffee-1200.jpg" width="1200" height="799" alt="Nati laughing as he steams milk at the espresso machine, with stacks of paper cups, a chalkboard of juices and a framed Ginseng Coffee poster behind him" loading="lazy"></picture>
-      </div>
-      <div class="layer scrim-left"></div>
-      <div class="copy stack side">
-        <div class="beat b1"><p class="kicker">Il caffè</p><h2 class="say">Quarter to eight.</h2><p class="note">The machine’s on. Espresso, cappuccino, flat whites, and any coffee with almond, soya, coconut, oat, rice or hemp milk.</p></div>
-        <div class="beat b2"><h2 class="say">And the ginseng.</h2><p class="note quote">“I introduced the ginseng coffee two years ago and it’s been very successful. The ginseng root is believed to be a natural energiser.”</p><p class="caption">Nati, 2023</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. The board, and the man in front of it -->
-  <section class="scene pinned s-board" style="--len:380vh" data-chapter="The board" data-t0="540" data-t1="600" data-theme="dark">
+  <!-- 2. Nati -->
+  <section class="scene pinned s-nati" style="--len:300vh">
     <div class="stage">
       <div class="layer shot cam">
         <picture><source type="image/webp" srcset="assets/img/nati-1200.webp"><img src="assets/img/nati-1200.jpg" width="1200" height="799" alt="Nati in his black chef’s jacket, smiling, one hand on the coffee grinder, in front of the chalkboard of lattes and juices" loading="lazy"></picture>
@@ -124,26 +101,22 @@
       <div class="layer scrim-left"></div>
       <div class="copy stack side">
         <div class="beat b1">
-          <p class="kicker">La lavagna</p>
-          <h2 class="say">From the board.</h2>
-          <ol class="list">
-            <li><span>Ginseng latte</span><em>3.70</em></li>
-            <li><span>Super latte, blue spirulina</span><em>3.70</em></li>
-            <li><span>Turmeric latte</span><em>3.70</em></li>
-            <li><span>Chai latte</span><em>3.70</em></li>
-            <li><span>Cacao hot chocolate</span><em>3.70</em></li>
-            <li><span>Iced latte</span><em>4.00</em></li>
-          </ol>
+          <p class="kicker">Natale Algieri</p>
+          <h2 class="say">This is Nati.</h2>
+          <p class="note">Italian-born, he came to London in 1986 and spent ten years cooking in the capital’s grand hotels, Claridge’s and the Royal Garden among them, then at Kensington’s Locanda Ottoemezzo and a place of his own near Portobello Road Market.</p>
         </div>
-        <div class="beat b2"><h2 class="say">This is Nati.</h2><p class="note">Natale Algieri came to London from Italy in 1986. Ten years cooking in the capital’s grand hotels, Claridge’s and the Royal Garden among them. Then, in 2016, his own counter on Fulham High Street.</p></div>
+        <div class="beat b2">
+          <h2 class="say quote-say">“When you believe in something, <em>that energy connects to other people.</em>”</h2>
+          <p class="note">When he found he had a gluten intolerance, he set out to reinvent the Italian food he loved. Nati’s opened on Fulham High Street in 2016.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 5. Midday: the food, reinvented -->
-  <section class="counter" id="food" data-chapter="Lunch" data-t0="690" data-t1="810">
+  <!-- 3. The food, on paper -->
+  <section class="counter" id="food">
     <header class="chapter">
-      <p class="kicker it">Mezzogiorno</p>
+      <p class="kicker it">In cucina</p>
       <h2 class="chapter-title">The food he loved, <em>reinvented.</em></h2>
       <p class="chapter-quote">“I was always doing pasta and traditional Italian food, but when I found I had a gluten intolerance, I wanted to try to reinvent the food I loved.”</p>
     </header>
@@ -153,125 +126,140 @@
       <div class="card-text">
         <p class="num">Uno</p>
         <h3>Brunch, all day.</h3>
-        <p>Amaranth and quinoa do the work that bread and pasta used to. Fruit and veg come straight from New Covent Garden Market.</p>
+        <p>Amaranth and quinoa do the work bread and pasta used to. Fruit and veg come straight from New Covent Garden Market.</p>
         <ul class="list small">
           <li><span>Lentils, quinoa &amp; amaranth, two fried eggs</span><em>4.95</em></li>
           <li><span>Eggs baked in avocado, beetroot</span><em>4.95</em></li>
+          <li><span>Scrambled eggs on gluten-free bread, salad &amp; chicken</span><em>4.95</em></li>
           <li><span>Kale frittata, gluten-free bread</span><em>4.95</em></li>
-          <li><span>Lunch box: grains, pulses and salmon, cod or pesto chicken</span><em>4.00</em></li>
+          <li><span>Natural yoghurt, honey, flax, berries &amp; chia</span><em>2.50</em></li>
         </ul>
-        <a class="link" href="menu/#brunch">The menu</a>
+        <a class="link" href="menu/#brunch">The whole menu</a>
       </div>
     </article>
 
     <article class="card flip">
-      <figure class="card-photo"><picture><source type="image/webp" srcset="assets/img/mocha-550.webp"><img src="assets/img/mocha-550.jpg" width="550" height="825" alt="A small glass of mocha on a bamboo board with a teaspoon" loading="lazy"></picture></figure>
-      <div class="card-text">
+      <div class="card-frame">
         <p class="num">Due</p>
-        <h3>Something slow.</h3>
-        <p>A glass of mocha on a bamboo board, or a pot of one of Nati’s super teas.</p>
+        <h3>Lunch boxes.</h3>
+        <p>Grains and pulses, topped how you like. Order one ahead and it’s waiting at the counter.</p>
         <ul class="list small">
-          <li><span>Mocha latte</span><em>3.70</em></li>
-          <li><span>Rose buds, chrysanthemum, jasmine, goji</span><em>2.50</em></li>
-          <li><span>Orange zest, lemongrass, root ginger</span><em>2.50</em></li>
-          <li><span>Matcha green tea</span><em>2.50</em></li>
+          <li><span>Salmon, quinoa, amaranth, petits pois &amp; sweetcorn</span><em>4.00</em></li>
+          <li><span>Pesto chicken, amaranth &amp; sweet potato</span><em>4.00</em></li>
+          <li><span>Cod, quinoa, amaranth, petits pois &amp; sweetcorn</span><em>4.00</em></li>
+          <li><span>Broccoli, sweet potato, quinoa &amp; amaranth</span><em>4.00</em></li>
+          <li><span>Gluten-free pasta, bolognese</span><em>4.00</em></li>
         </ul>
-        <a class="link" href="menu/#tea">Teas &amp; lattes</a>
+        <a class="link" href="shop/#counter">Order a box</a>
       </div>
     </article>
   </section>
 
-  <!-- 6. Three o'clock: a still moment -->
-  <section class="scene pinned s-still" style="--len:300vh" data-chapter="Afternoon" data-t0="900" data-t1="915" data-theme="dark">
-    <div class="stage">
-      <div class="layer shot cam">
-        <picture><source type="image/webp" srcset="assets/img/latte-1080.webp"><img src="assets/img/latte-1080.jpg" width="1080" height="1350" alt="A latte with a heart in the foam on a bamboo tray beside a jar of brown sugar, on a worn wooden table in front of a grey sofa" loading="lazy"></picture>
-      </div>
-      <div class="layer vignette"></div>
-      <div class="copy centre low">
-        <h2 class="say big" data-split>Three o’clock.</h2>
-        <p class="note it" data-late>Take the sofa. Nobody’s in a hurry.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. After class -->
-  <section class="scene pinned s-class" style="--len:400vh" data-chapter="After class" data-t0="1020" data-t1="1050" data-theme="dark">
+  <!-- 4. The juice bar -->
+  <section class="scene pinned s-juice" style="--len:300vh">
     <div class="stage">
       <div class="layer shot cam">
         <picture><source type="image/webp" srcset="assets/img/juice-765.webp"><img src="assets/img/juice-765.jpg" width="765" height="1020" alt="A pressed carrot juice with a paper straw on a black table by the window" loading="lazy"></picture>
       </div>
       <div class="layer scrim-left"></div>
       <div class="copy stack side">
-        <div class="beat b1"><p class="kicker">Dopo la lezione</p><h2 class="say">Five o’clock.</h2><p class="note">Class is out next door. Pilates Circuit and Paola’s Body Barre share the building, and order-ahead means it’s ready when you are.</p></div>
-        <div class="beat b2">
+        <div class="beat b1">
+          <p class="kicker">The juice bar</p>
           <h2 class="say">Pressed to order.</h2>
-          <ol class="list">
-            <li><span>Apple, carrot, ginger</span><em>4.00</em></li>
-            <li><span>Beetroot, carrot, pomegranate</span><em>4.00</em></li>
-            <li><span>Kale, pear, spinach, cucumber</span><em>4.00</em></li>
-            <li><span>Avocado, green apple, celery, lemon</span><em>4.00</em></li>
-            <li><span>Melon, mint, apple</span><em>4.00</em></li>
-          </ol>
+          <p class="note">From the fruit and veg lining the counter, all 4.00.</p>
+          <ul class="list two">
+            <li><span>Apple, carrot, ginger</span></li>
+            <li><span>Beetroot, carrot, pomegranate</span></li>
+            <li><span>Kale, pear, spinach, cucumber</span></li>
+            <li><span>Avocado, green apple, celery, lemon</span></li>
+            <li><span>Beetroot, orange, lime</span></li>
+            <li><span>Cucumber, celery, kale, parsley, chia</span></li>
+            <li><span>Melon, mint, apple</span></li>
+            <li><span>Orange, apple</span></li>
+          </ul>
         </div>
-        <div class="beat b3">
-          <h2 class="say">Or a shake.</h2>
-          <p class="note">Seven of them, 4.50, with Motion Nutrition’s organic proteins. Banana, peanut butter and raw cacao is the one to start with.</p>
-          <a class="pill solid" href="shop/#counter">Order for the end of your class</a>
+        <div class="beat b2">
+          <p class="kicker">After class</p>
+          <h2 class="say">Protein shakes.</h2>
+          <p class="note">Seven shakes, 4.50, with Motion Nutrition’s organic proteins. Pilates Circuit and Paola’s Body Barre share the building: order ahead, pay now, and it’s ready when your class ends.</p>
+          <ul class="list">
+            <li><span>Banana, peanut butter, raw cacao, almond milk</span><em>4.50</em></li>
+            <li><span>Pear, apple, kale, organic whey, almond milk</span><em>4.50</em></li>
+            <li><span>Blueberries, melon, pomegranate, vegan protein, oat milk</span><em>4.50</em></li>
+          </ul>
+          <a class="pill solid" href="shop/#counter">Order ahead</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 8. Six o'clock: the shelf and the records -->
-  <section class="scene pinned s-shelf" style="--len:380vh" data-chapter="The shelf" data-t0="1080" data-t1="1110" data-theme="dark">
+  <!-- 5. Coffee -->
+  <section class="scene pinned s-coffee" style="--len:300vh">
+    <div class="stage">
+      <div class="layer shot cam">
+        <picture><source type="image/webp" srcset="assets/img/coffee-1200.webp"><img src="assets/img/coffee-1200.jpg" width="1200" height="799" alt="Nati laughing as he steams milk at the espresso machine, with stacks of paper cups and a framed Ginseng Coffee poster behind him" loading="lazy"></picture>
+      </div>
+      <div class="layer scrim-left"></div>
+      <div class="copy stack side">
+        <div class="beat b1">
+          <p class="kicker">Il caffè</p>
+          <h2 class="say">Italian coffee.</h2>
+          <ul class="list">
+            <li><span>Espresso</span><em>1.50</em></li>
+            <li><span>Cappuccino, latte or flat white</span><em>2.50</em></li>
+            <li><span>Iced latte</span><em>4.00</em></li>
+            <li><span>Protein coffee</span><em>3.50</em></li>
+          </ul>
+          <p class="note">Any coffee with almond, soya, coconut, oat, rice or hemp milk, 50p.</p>
+        </div>
+        <div class="beat b2">
+          <h2 class="say">And the ginseng.</h2>
+          <p class="note quote">“I introduced the ginseng coffee two years ago and it’s been very successful. The ginseng root is believed to be a natural energiser.”</p>
+          <ul class="list">
+            <li><span>Ginseng latte</span><em>3.70</em></li>
+            <li><span>Super latte, blue spirulina</span><em>3.70</em></li>
+            <li><span>Turmeric, chai or mocha latte</span><em>3.70</em></li>
+          </ul>
+          <a class="pill solid" href="shop/#counter">Order a coffee ahead</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. The room, and the shelf -->
+  <section class="scene pinned s-room" style="--len:300vh">
     <div class="stage">
       <div class="layer shot cam">
         <picture><source type="image/webp" srcset="assets/img/corner-900.webp 900w, assets/img/corner-1200.webp 1200w" sizes="100vw"><img src="assets/img/corner-1200.jpg" srcset="assets/img/corner-900.jpg 900w, assets/img/corner-1200.jpg 1200w" sizes="100vw" width="1200" height="1600" alt="The window corner inside: a shelf of Italian coffee and biscuits, panettone boxes stacked on a crate, two grey chairs with red cushions, a guitar and a wall of framed record sleeves" loading="lazy"></picture>
       </div>
       <div class="layer scrim-left"></div>
       <div class="copy stack side">
-        <div class="beat b1"><p class="kicker">Per casa</p><h2 class="say">Six o’clock.</h2><p class="note">Something for home.</p></div>
+        <div class="beat b1">
+          <p class="kicker">La sala</p>
+          <h2 class="say">Pull up a chair.</h2>
+          <p class="note">Stacks of books, comfy sofas, a guitar in the corner, and 12-inch sleeves from Nati’s favourite records on the walls, David Bowie to Pink Floyd.</p>
+        </div>
         <div class="beat b2">
-          <h2 class="say">From the shelf.</h2>
+          <p class="kicker">Per casa</p>
+          <h2 class="say">Take a bit home.</h2>
           <ul class="things">
             <li><b>Tomato pasta sauce</b>, Nati’s own, from his late grandmother’s recipe.</li>
-            <li><b>Caffè Guglielmo</b>, the Italian beans by the window.</li>
+            <li><b>Caffè Guglielmo</b>, the Italian beans on the shelf by the window.</li>
             <li><b>Tre Marie panettone</b>, stacked on the crate for Christmas.</li>
           </ul>
-          <a class="link" href="shop/#shelf">The shop</a>
+          <a class="pill solid" href="shop/#shelf">The shop</a>
         </div>
-        <div class="beat b3"><h2 class="say">Bowie to Pink Floyd.</h2><p class="note">Twelve-inch sleeves from Nati’s favourite records on the walls, and a guitar and a microphone stand in the corner.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- 9. Seven o'clock: the same corner, after dark -->
-  <section class="scene pinned s-dusk" style="--len:280vh" data-chapter="Closing" data-t0="1140" data-t1="1142" data-theme="dark">
-    <div class="stage">
-      <div class="layer shot cam">
-        <div class="frame">
-          <picture><source type="image/webp" srcset="assets/img/front-1200.webp"><img src="assets/img/front-1200.jpg" width="1200" height="799" alt="" loading="lazy"></picture>
-          <div class="layer night"></div>
-          <i class="glow window" style="left:57%;top:56%"></i>
-          <i class="glow neon" style="left:50.5%;top:53.5%"></i>
-          <i class="glow lamp" style="left:40.4%;top:37.6%"></i>
-          <i class="glow lamp" style="left:69.4%;top:27.4%"></i>
-        </div>
-      </div>
-      <div class="copy centre low">
-        <div class="beat b1"><h2 class="say">Seven o’clock.</h2></div>
-        <div class="beat b2"><h2 class="say">Lights off.</h2><p class="note">Back at half seven.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 10. Visit -->
+  <!-- 7. Visit -->
   <section class="s-close" id="visit" aria-labelledby="close-title">
+    <div class="ghost" aria-hidden="true"><picture><source type="image/webp" srcset="assets/img/front-1200.webp"><img src="assets/img/front-1200.jpg" width="1200" height="799" alt="" loading="lazy"></picture></div>
     <div class="wrap">
       <p class="kicker it">Ci vediamo</p>
-      <h2 class="say lead" id="close-title">Pull up a chair.</h2>
-      <p class="note">2 Fulham High Street, a few minutes from Putney Bridge. Order ahead and it’ll be waiting at the counter.</p>
+      <h2 class="say lead" id="close-title">See you on Fulham High Street.</h2>
+      <p class="note">2 Fulham High Street, a few minutes from Putney Bridge. Order ahead, pay online, and it’ll be waiting at the counter.</p>
       <div class="actions">
         <a class="pill solid" href="shop/">Order ahead</a>
         <a class="pill" href="tel:+442078712777">Call 020 7871 2777</a>

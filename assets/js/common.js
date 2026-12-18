@@ -43,22 +43,6 @@
     status.classList.toggle("open", open);
   }
 
-  // Inner pages: the clock in the top bar is simply the time in Fulham.
-  const live = document.querySelector("[data-live]");
-  if (live) {
-    const tick = () => {
-      const n = london(), [o, c] = HOURS[n.weekday];
-      live.textContent = `${String(Math.floor(n.minutes / 60)).padStart(2, "0")}:${String(n.minutes % 60).padStart(2, "0")}`;
-      const st = document.querySelector("[data-live-status]");
-      if (st) st.textContent = n.minutes >= mins(o) && n.minutes < mins(c) ? "Open now" : "Closed now";
-      const h = document.querySelector(".clock .h"), m = document.querySelector(".clock .m");
-      if (h) h.setAttribute("transform", `rotate(${((n.minutes / 60) % 12) * 30} 15 15)`);
-      if (m) m.setAttribute("transform", `rotate(${(n.minutes % 60) * 6} 15 15)`);
-    };
-    tick();
-    setInterval(tick, 20000);
-  }
-
   // Inner pages: the top bar takes a backing once you scroll.
   if (document.body.classList.contains("inner")) {
     const top = document.querySelector(".top");

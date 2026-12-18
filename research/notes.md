@@ -284,10 +284,11 @@ site that "transitions like a story", where the flow matters more than the art. 
 builds held up as right, Brook House (an evening told on scroll) and Boots & Daisies. The first Nati's build
 missed all of it, with drawn SVG products and a drink builder in a generic layout, and was scrapped.
 
-- **One story: a day at Nati's.** The chapters follow the café's real hours, 7:30am to 7pm, with a clock in the
-  top bar, as Brook House does with its evening. Each chapter is one of Nati's own photographs, moved like a
-  camera: push-ins, pans and tilts aimed at real subjects (the window lettering, the milk jug, his face, the
-  chalkboard, the juice, the shelf, the record sleeves). There are no illustrations.
+- **One story, six scenes.** The first rebuild followed the café's hours with a clock in the top bar. The user found
+  the time-of-day device confusing and too many slides for too little information, so it was removed. Each scene
+  now carries real content: what Nati's is, Nati himself, the food, the juice bar and shakes, coffee, and the
+  room and the shelf. The camera still moves over Nati's own photographs, aimed at real subjects; there are no
+  illustrations.
 - **The walk-in.** The opening pushes into the "NATI'S" lettering on the shop window and cuts to the inside shot,
   where the same lettering reads backwards on the glass. That match cut is the "flow" moment.
 - **Sakura's devices, in Nati's terms:**
@@ -308,9 +309,14 @@ missed all of it, with drawn SVG products and a drink builder in a generic layou
   to leave a slide. Every beat is a rest point, one gesture moves one beat however hard, small nudges spring
   back, and the keys step beat by beat. It's tested with real wheel gestures: 22 of 22 flicks land on the next
   beat.
-- **The shop** is set like the printed menu: a price list with choices and an "Add" pill, a basket that slides
-  in, collection times from the real hours, and pay at the counter. There is no drawn packaging and nothing
-  invented. Only things on the café's own counter and shelf are sold.
+- **The shop** mixes large signature cards with cards that hold lists:
+  - The signature cards are the ginseng latte, Nati's own tomato sauce and the panettone.
+  - The list cards are the juices, shakes, coffee and lunch boxes, each a photo above its rows.
+  - The product cards are the beans and biscuits.
+  - Everything is paid in advance through Shopify's Storefront API and checkout, which needs no server on a static
+    site. Nati manages products and photos in the Shopify app.
+  - Products without a photo show a label in the fascia's raspberry rather than drawn packaging.
+  - Only things on the café's own counter and shelf are sold.
 
 ## 15. Open questions for Nati
 
