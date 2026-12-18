@@ -1,105 +1,70 @@
-// After each deploy: open the live site on a phone and a desktop, click through every page,
-// press a juice into the basket and place a demo order. Fails if any page shows nothing,
-// a script errors, or a file on the site 404s.
+// After each deploy: walk the story on a phone and a desktop, rest point by rest point,
+// then the menu and the shop (add, choose a time, place a demo order). Fails if a beat
+// shows no words, a script errors, or a file on the site 404s.
 // Usage: node scripts/check-live.mjs https://alexwilder-dev.github.io/nati/
+// Locally, point it at any Chromium: CHROMIUM_PATH=/path/to/chrome node scripts/check-live.mjs URL
 import { chromium } from 'playwright'
 
 const site = (process.argv[2] || 'https://alexwilder-dev.github.io/nati/').replace(/\/*$/, '/')
 const origin = new URL(site).origin
-
-const routes = [
-  { link: 'Menu', hash: '#/menu' },
-  { link: 'Juice bar', hash: '#/juice' },
-  { link: 'Shop', hash: '#/shop' },
-  { link: 'Story', hash: '#/story' },
-  { link: 'Visit', hash: '#/visit' },
-]
-
 const failures = []
-// Locally you can point it at any Chromium: CHROMIUM_PATH=/path/to/chrome node scripts/check-live.mjs
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 
 for (const phone of [true, false]) {
   const label = phone ? 'phone' : 'desktop'
   const context = await browser.newContext(
-    phone
-      ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
-      : { viewport: { width: 1440, height: 900 } },
+    phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } },
   )
   const page = await context.newPage()
-  // Mark this browser as ours so the demo ping stays quiet, and start with an empty basket.
-  await page.addInitScript(() => {
-    localStorage.setItem('me', '1')
-    if (!sessionStorage.getItem('checked')) {
-      localStorage.removeItem('natis-basket')
-      sessionStorage.setItem('checked', '1')
-    }
-  })
+  await page.addInitScript(() => { localStorage.setItem('me', '1'); localStorage.removeItem('natis-basket-v2') })
   page.on('pageerror', (e) => failures.push(`${label}: script error: ${e.message}`))
   page.on('response', (r) => {
     if (r.url().startsWith(origin) && r.status() >= 400) failures.push(`${label}: ${r.status()} ${r.url()}`)
   })
 
-  const pageShows = async (what) => {
-    await page.waitForTimeout(900)
-    const s = await page.evaluate(() => {
-      const wrap = document.querySelector('main > .page')
-      return {
-        hash: location.hash,
-        pages: document.querySelectorAll('main > .page').length,
-        opacity: wrap ? getComputedStyle(wrap).opacity : '0',
-        text: (wrap?.innerText || '').trim().length,
-      }
-    })
-    const ok = s.opacity === '1' && s.text > 200 && s.pages === 1
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} ${what} -> ${s.hash} (opacity ${s.opacity}, ${s.text} chars)`)
-    if (!ok) failures.push(`${label}: ${what} showed nothing (${s.hash})`)
-    return s
-  }
-
+  // The story: every rest point should show words on screen.
   await page.goto(site, { waitUntil: 'networkidle' })
-  await pageShows('home')
-
-  for (const r of routes) {
-    if (phone) {
-      await page.locator('.burger').click()
-      await page.locator('.phone-nav a', { hasText: r.link }).first().click()
-    } else {
-      await page.locator('.topnav a', { hasText: r.link }).first().click()
-    }
-    const s = await pageShows(r.link)
-    if (!s.hash.startsWith(r.hash)) failures.push(`${label}: ${r.link} went to ${s.hash}`)
+  await page.waitForTimeout(1200)
+  const zones = await page.evaluate(() => (window.__rests ? window.__rests() : null))
+  if (!zones) failures.push(`${label}: the story's pacing didn't start`)
+  const rests = (zones || []).flatMap((z) => z.rests)
+  for (const [i, y] of rests.entries()) {
+    await page.evaluate((y) => window.__lenis.scrollTo(y, { immediate: true, force: true }), y)
+    await page.waitForTimeout(1300)
+    const words = await page.evaluate(() => {
+      const vis = (el) => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.visibility !== 'hidden' && Number(s.opacity) > 0.5 && r.bottom > 0 && r.top < innerHeight && r.width > 0 }
+      return [...document.querySelectorAll('main h1, main h2, main blockquote p, main h3')].filter(vis).map((el) => el.textContent.trim()).filter(Boolean)
+    })
+    const ok = words.length > 0
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} rest ${i} @${y}: ${words.slice(0, 2).join(' | ') || '(nothing)'}`)
+    if (!ok) failures.push(`${label}: rest ${i} at ${y}px shows no words`)
   }
 
-  // The shop: press a juice, add a jar, check out.
-  await page.goto(site + '#/juice', { waitUntil: 'networkidle' })
-  await pageShows('juice bar (direct)')
-  await page.locator('.crate button', { hasText: /^Beetroot$/ }).click()
-  await page.getByRole('button', { name: 'Press it' }).click()
-  await page.getByRole('button', { name: /^Add to basket/ }).click()
-  await page.goto(site + '#/shop/sauce', { waitUntil: 'networkidle' })
-  await page.locator('.pdp-buy').getByRole('button', { name: /^Add to basket/ }).click()
-  await page.waitForTimeout(500)
-  const basket = await page.locator('.basket-button').getAttribute('aria-label')
-  if (basket !== 'Basket, 2 items') failures.push(`${label}: basket says "${basket}", expected 2 items`)
-  await page.goto(site + '#/checkout', { waitUntil: 'networkidle' })
+  // The menu.
+  await page.goto(site + 'menu/', { waitUntil: 'networkidle' })
+  const dishes = await page.locator('.dishes li').count()
+  console.log(`${dishes > 40 ? 'ok  ' : 'FAIL'} ${label} menu: ${dishes} lines`)
+  if (dishes <= 40) failures.push(`${label}: menu shows ${dishes} lines`)
+
+  // The shop: add two things, choose a time, place a demo order.
+  await page.goto(site + 'shop/', { waitUntil: 'networkidle' })
+  await page.locator('.item[data-id="juice"] .add').click()
+  await page.locator('.item[data-id="sauce"] .add').click()
+  await page.locator('.basket-bar').click()
   await page.waitForTimeout(600)
-  const slots = await page.locator('.slots button').count()
-  if (slots) {
-    await page.locator('.slots button').first().click()
-    await page.fill('#name', 'Live Check')
-    await page.fill('#phone', '07700 900000')
-    await page.getByRole('button', { name: /^Place order/ }).click()
-    await page.waitForTimeout(600)
-    const ok = await page.locator('.ticket-ref').count()
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} demo order`)
-    if (!ok) failures.push(`${label}: the demo order didn't confirm`)
-  } else {
-    console.log(`skip ${label} demo order: no collection times in the next few days`)
+  const slots = await page.locator('[data-slots] .chip').count()
+  if (!slots) {
+    const days = await page.locator('[data-days] .chip').count()
+    if (days > 1) await page.locator('[data-days] .chip').nth(1).click()
   }
-
-  await page.locator('.topbar-logo').click()
-  await pageShows('home (logo)')
+  await page.locator('[data-slots] .chip').first().click()
+  await page.fill('[data-collect] input[name=name]', 'Live Check')
+  await page.fill('[data-collect] input[name=phone]', '07700 900000')
+  await page.locator('[data-collect] button[type=submit]').click()
+  await page.waitForTimeout(500)
+  const ticket = await page.locator('.ticket').count()
+  console.log(`${ticket ? 'ok  ' : 'FAIL'} ${label} demo order`)
+  if (!ticket) failures.push(`${label}: the demo order didn't confirm`)
   await context.close()
 }
 

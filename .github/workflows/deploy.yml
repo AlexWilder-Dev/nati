@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # If Pages is ever switched to build from a branch, that build publishes the raw source (a blank page).
-  # Redeploy the built site straight after it so the right version is always live.
+  # If Pages is ever switched to build from a branch, that build publishes the folder as-is
+  # (research notes and all). Redeploy the site straight after it so the right version is live.
   page_build:
 
 permissions:
@@ -24,20 +24,23 @@ jobs:
       site_url: ${{ steps.pages.outputs.base_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
       - id: pages
         uses: actions/configure-pages@v5
-      - run: npm ci
-      # Build for wherever Pages serves this repo, e.g. https://alexwilder-dev.github.io/nati
-      - run: npm run build
+      # A static site: no build step. Copy what's served into _site, and point the absolute
+      # link-preview URLs at wherever Pages serves this repo.
+      - name: Assemble the site
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          mkdir _site
+          cp -r index.html menu shop assets og.jpg favicon.svg favicon-32.png apple-touch-icon.png robots.txt _site/
+          touch _site/.nojekyll
+          site="${SITE_URL%/}/"
+          find _site -name '*.html' -exec sed -i "s#https://alexwilder-dev.github.io/nati/#${site}#g" {} +
+          python3 tools/check_site.py _site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
 
   deploy:
     needs: build
@@ -64,23 +67,21 @@ jobs:
           SITE_URL: ${{ needs.build.outputs.site_url }}
         run: |
           site="${SITE_URL%/}/"
-          origin=$(printf '%s' "$site" | grep -oE '^https://[^/]+')
           for attempt in $(seq 1 20); do
             html=$(curl -fsSL "$site" || true)
-            js=$(printf '%s' "$html" | grep -oE 'src="[^"]+\.js"' | head -1 | sed 's/^src="//; s/"$//')
-            if [ -n "$js" ] \
-              && curl -fsS -o /dev/null "$origin$js" \
+            if printf '%s' "$html" | grep -q 'assets/js/story.js' \
+              && curl -fsS -o /dev/null "${site}assets/js/story.js" \
               && curl -fsS -o /dev/null -w '%{content_type}' "${site}og.jpg" | grep -q 'image/jpeg' \
               && printf '%s' "$html" | grep -q "og:image\" content=\"${site}og.jpg\""; then
-              echo "Live and complete: $site (bundle $js)"
+              echo "Live and complete: $site"
               exit 0
             fi
             echo "Attempt $attempt: not ready yet, waiting"
             sleep 15
           done
-          echo "Site at $site did not come up with its assets and og.jpg"
+          echo "Site at $site did not come up with its scripts and og.jpg"
           exit 1
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Click through the live site on a phone and a desktop
+      - name: Walk the story and the shop on a phone and a desktop
         run: node scripts/check-live.mjs "${{ needs.build.outputs.site_url }}"

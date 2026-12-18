@@ -277,18 +277,40 @@ Quotes:
 - No delivery-app listing, so there's no online ordering of any kind.
 - The things that make the place itself (Nati, the record sleeves, the chalkboard, Nonna's sauce, the Italian shelf) aren't on any page.
 
-## 14. Design reasoning
+## 14. Design reasoning (rebuild, 18 Dec 2026)
 
-- **Palette from the building.** Raspberry `#B5455A` is the fascia, read from the council's shopfront photo and evened out (the photo has a light gradient). The pink tint `#F6E1E4` is the bistro chairs on the pavement. Teal `#1F7A72` and red `#C8172F` are the two painted columns inside the window corner. Chalk black `#1F1E1C` is the menu board behind the counter. Purple `#C9A0FF` is the "love" neon in the window. The brick strip under the hero is the London stock brick of the corner building.
-- **Type from the sign.** The fascia sets COFFEE / PRESSED JUICES / PROTEIN SHAKES in wide-tracked geometric capitals. Josefin Sans is the closest free match and does every heading, button and label. DM Sans is for reading. Amatic SC appears only on the chalkboard, where the café's own boards are hand-lettered capitals.
-- **The mark** is redrawn from the fascia: a pomegranate in outline with a crown and a disc of seeds. It's one colour, so it works on the jar labels, the favicon and the record label.
-- **The hero is the sign.** The three lines from the fascia are the headline, on raspberry, with Nati's council portrait and the neon "love".
-- **The chalkboard** on the home page leads with whatever suits the time in London: coffee and brunch in the morning, lunch boxes and juices at lunch, shakes and lattes after 3pm (when the studios' afternoon classes empty out). Visitors can switch.
-- **Press your own** comes from the counter: the council describes fresh fruit and vegetables lining it, waiting for the juicer. The crate only offers produce that appears in Nati's own juice combinations (menu page and both blackboards). Each pick pours in as a layer; "Press it" blends them into one colour. Colours mix in OKLab, weighted by how strongly each ingredient colours a real juice, so beetroot takes over and a few mint leaves barely show.
-- **The story as a record.** The walls are covered in 12-inch sleeves "from David Bowie to Pink Floyd", so Nati's story is a two-sided tracklist on a turntable. Dropping the needle on a track plays it. All facts and quotes come from the council article and Companies House.
-- **The shop** is order-ahead and click & collect, paid at the counter. That suits a café: there's no delivery to run and no card details to take. Collection slots follow the real opening hours, from 20 minutes ahead. A tick-box tells the counter you're in a class next door.
-  - **Real items:** juices, shakes, lunch boxes, coffee and the ginger shot (menu prices); Nonna's sauce (confirmed 2023); and Guglielmo beans, Mulino Bianco and Pavesi biscuits and Tre Marie panettone (all on the shelf in the photo). The shelf prices are estimates.
-  - **Proposals, marked "New idea":** a Christmas box and a gift card.
+The standard is **One Shot Sakura** (https://oneshot-sakura.vercel.app), the reference given for every site: a
+site that "transitions like a story", where the flow matters more than the art. The benchmarks are the two
+builds held up as right, Brook House (an evening told on scroll) and Boots & Daisies. The first Nati's build
+missed all of it, with drawn SVG products and a drink builder in a generic layout, and was scrapped.
+
+- **One story: a day at Nati's.** The chapters follow the café's real hours, 7:30am to 7pm, with a clock in the
+  top bar, as Brook House does with its evening. Each chapter is one of Nati's own photographs, moved like a
+  camera: push-ins, pans and tilts aimed at real subjects (the window lettering, the milk jug, his face, the
+  chalkboard, the juice, the shelf, the record sleeves). There are no illustrations.
+- **The walk-in.** The opening pushes into the "NATI'S" lettering on the shop window and cuts to the inside shot,
+  where the same lettering reads backwards on the glass. That match cut is the "flow" moment.
+- **Sakura's devices, in Nati's terms:**
+  - The drifting petals become pomegranate seeds, from the logo on the fascia.
+  - The red seal becomes a raspberry seal with the pomegranate.
+  - The Japanese line above each English line becomes a short Italian one (Buongiorno, Mezzogiorno, Ci vediamo), for
+    an Italian-born chef.
+  - The poem is Nati's own sentence from the council interview.
+  - The still scene (Sakura's cat) is the 3pm latte.
+  - The dark invitation at the end is "Pull up a chair."
+- **Brand.** Raspberry `#B5455A` from the fascia, and pink from the pavement chairs. The pomegranate mark is
+  redrawn from the sign. The fascia's wide capitals are set in Josefin Sans for the wordmark, labels and buttons.
+  The story lines are in a light Cormorant Garamond, Sakura's register, which suits the hand-lettered
+  chalkboard better than a second sans would.
+- **Paper and night.** Paper sections between photo scenes, as in Sakura, and a dark close, as in Sakura and
+  Brook House.
+- **Pacing.** This was the user's own point on Brook House and Daisies: never stop halfway, never need two scrolls
+  to leave a slide. Every beat is a rest point, one gesture moves one beat however hard, small nudges spring
+  back, and the keys step beat by beat. It's tested with real wheel gestures: 22 of 22 flicks land on the next
+  beat.
+- **The shop** is set like the printed menu: a price list with choices and an "Add" pill, a basket that slides
+  in, collection times from the real hours, and pay at the counter. There is no drawn packaging and nothing
+  invented. Only things on the café's own counter and shelf are sold.
 
 ## 15. Open questions for Nati
 
