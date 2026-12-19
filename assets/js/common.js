@@ -25,6 +25,27 @@
   const HOURS = { mon: ["07:30", "19:00"], tue: ["07:30", "19:00"], wed: ["07:30", "19:00"], thu: ["07:30", "19:00"], fri: ["07:30", "19:00"], sat: ["08:00", "17:00"], sun: ["08:00", "17:00"] };
   window.NATI = { DAYS, HOURS, london, mins, say };
 
+  // Arrival: pages load faded down to paper (html.arrive, set in the head) and fade up once the
+  // opening photograph is ready, so it never pops in half-drawn. The classes go once it's done.
+  const root = document.documentElement;
+  if (root.classList.contains("arrive")) {
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      root.classList.add("in");
+      setTimeout(() => root.classList.remove("arrive", "in"), 3200);
+    };
+    const hero = document.querySelector(".s-open .out img");
+    if (hero && !hero.complete) {
+      hero.addEventListener("load", () => requestAnimationFrame(start), { once: true });
+      hero.addEventListener("error", start, { once: true });
+      setTimeout(start, 1400);
+    } else {
+      requestAnimationFrame(() => requestAnimationFrame(start));
+    }
+  }
+
   const now = london();
   for (const row of document.querySelectorAll(`tr[data-day="${now.weekday}"]`)) {
     row.classList.add("today");
