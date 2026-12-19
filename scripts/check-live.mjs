@@ -8,6 +8,9 @@ import { chromium } from 'playwright'
 const site = (process.argv[2] || 'https://alexwilder-dev.github.io/nati/').replace(/\/*$/, '/')
 const origin = new URL(site).origin
 const failures = []
+// GitHub Pages sometimes answers 502/503/504 for a moment just after a deploy. Those files are asked for
+// again at the end, and only fail the check if they still don't load. A 404 fails straight away.
+const flaky = new Map()
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 
 for (const phone of [true, false]) {
@@ -19,7 +22,9 @@ for (const phone of [true, false]) {
   await page.addInitScript(() => { localStorage.setItem('me', '1'); localStorage.removeItem('natis-basket-v3') })
   page.on('pageerror', (e) => failures.push(`${label}: script error: ${e.message}`))
   page.on('response', (r) => {
-    if (r.url().startsWith(origin) && r.status() >= 400) failures.push(`${label}: ${r.status()} ${r.url()}`)
+    if (!r.url().startsWith(origin) || r.status() < 400) return
+    if ([502, 503, 504].includes(r.status())) flaky.set(r.url(), `${label}: ${r.status()} ${r.url()}`)
+    else failures.push(`${label}: ${r.status()} ${r.url()}`)
   })
 
   // The story: every rest point should show words on screen.
@@ -80,6 +85,15 @@ for (const phone of [true, false]) {
 }
 
 await browser.close()
+for (const [url, failure] of flaky) {
+  let ok = false
+  for (let i = 0; i < 4 && !ok; i++) {
+    await new Promise((r) => setTimeout(r, 3000))
+    ok = await fetch(url).then((r) => r.ok, () => false)
+  }
+  if (ok) console.log(`ok   ${failure}, then loaded on a second try`)
+  else failures.push(`${failure}, and still failing after retries`)
+}
 if (failures.length) {
   console.error('\nLive check failed:\n' + failures.map((f) => ` - ${f}`).join('\n'))
   process.exit(1)
