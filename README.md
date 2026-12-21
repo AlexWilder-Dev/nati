@@ -114,8 +114,12 @@ probably out of date). The lattes and iced latte are from the blackboard in the 
 
 ## Photos
 
-The story uses eight photographs: four from the council’s November 2023 feature on Nati, and four from the
-café’s NeoTaste and KnowFulham listings. The shop adds the café’s 2016 photos and makers’ packshots (above).
+The story uses four photographs from the council’s November 2023 feature on Nati, four from the café’s NeoTaste
+and KnowFulham listings, the café’s own 2016 lunch-box photo, and one wide view of the room today
+(`lounge-2048`), taken by a customer for Tripadvisor. That one is used twice, framed differently: the studio
+door and fruit crate behind the shakes, and the wall of record sleeves. A passer-by in its doorway has been
+painted out. `front-haze.webp` is the shopfront out of focus; it sits behind the name on the opening and clears
+on the first scroll. The shop adds the café’s 2016 photos and makers’ packshots (above).
 None is licensed to us. Ask Nati (or the council) before this goes anywhere public, or
 swap in his own. A new shoot would slot straight into the same scenes. The originals and where each came from
 are in `research/photos/` (`SOURCES.md`).

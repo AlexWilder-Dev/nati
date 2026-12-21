@@ -38,10 +38,11 @@
     // ---------- The top bar's colours follow what's underneath ----------
     const top = document.querySelector(".top");
     const THEMES = {
-      light: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0)" },
-      paper: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0.92)" },
-      dark: { fg: "#f4ede3", bg: "rgba(20, 15, 13, 0)" },
-      night: { fg: "#f4ede3", bg: "rgba(27, 23, 21, 0.94)" },
+      // shade: a soft fall-off behind the bar, so it reads over any photograph
+      light: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0)", shade: "rgba(247, 226, 229, 0.62)" },
+      paper: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0.92)", shade: "rgba(242, 236, 227, 0)" },
+      dark: { fg: "#f4ede3", bg: "rgba(20, 15, 13, 0)", shade: "rgba(20, 15, 13, 0.72)" },
+      night: { fg: "#f4ede3", bg: "rgba(27, 23, 21, 0.94)", shade: "rgba(27, 23, 21, 0)" },
     };
     let themeNow = "";
     const theme = (name) => {
@@ -49,15 +50,16 @@
       themeNow = name;
       const t = THEMES[name];
       top.classList.toggle("light", name === "light" || name === "paper");
-      gsap.to(root, { "--fg": t.fg, "--top-bg": t.bg, duration: 0.6, overwrite: "auto" });
+      gsap.to(root, { "--fg": t.fg, "--top-bg": t.bg, "--top-shade": t.shade, duration: 0.6, overwrite: "auto" });
     };
     theme("light");
 
     // ---------- The camera ----------
     // Each photograph sits in a frame sized to cover the screen. A camera position is a point
     // in the photo (fx, fy as fractions), a zoom, and where on screen that point should sit
-    // (ax, ay on wide screens; mx, my on phones, where the words sit lower). Positions are
-    // clamped so the photo always covers the screen.
+    // (ax, ay on wide screens; mx, my on phones, where the words sit lower). A phone sees a much
+    // narrower slice, so it can look at a different point (mfx, mfy) and zoom (ms). Positions
+    // are clamped so the photo always covers the screen.
     const frames = [];
     const sizeFrames = () => {
       const vw = window.innerWidth, vh = window.innerHeight;
@@ -79,7 +81,8 @@
       const ax = narrow ? (k.mx ?? 0.5) : (k.ax ?? 0.5);
       const ay = narrow ? (k.my ?? 0.34) : (k.ay ?? 0.5);
       const s = narrow ? (k.ms ?? k.s) : k.s;
-      let x = ax * vw - s * k.fx * f.W, y = ay * vh - s * k.fy * f.H;
+      const fx = narrow ? (k.mfx ?? k.fx) : k.fx, fy = narrow ? (k.mfy ?? k.fy) : k.fy;
+      let x = ax * vw - s * fx * f.W, y = ay * vh - s * fy * f.H;
       x = Math.min(0, Math.max(vw - s * f.W, x));
       y = Math.min(0, Math.max(vh - s * f.H, y));
       return { x, y, scale: s };
@@ -143,22 +146,27 @@
 
     // 1. The corner of Fulham High Street. The camera goes in through the window's "Nati's"
     //    lettering and comes out inside, where the same lettering reads backwards on the glass.
+    //    At rest the photo is out of focus behind the name; the first scroll pulls it sharp.
     scene(".s-open", {
       rests: [0, 0.86],
       beats: [[".title", 0, 0.34], [".b1", 0.66, 1.01]],
       themes: [[0, "light"], [0.6, "dark"]],
     }, (tl, q) => {
       const out = shot(q(".out"), 1200 / 799);
+      const haze = shot(q(".haze"), 1200 / 799);
       const inside = shot(q(".in"), 765 / 1020);
-      camera(tl, out, [
+      const walkUp = [
         { at: 0, fx: 0.55, fy: 0.42, s: 1.0, mx: 0.5, my: 0.5 },
         { at: 0.4, fx: 0.56, fy: 0.45, s: 1.55, ms: 1.7, mx: 0.5, my: 0.5 },
         { at: 0.62, fx: 0.562, fy: 0.465, s: 4.2, ms: 4.4, mx: 0.5, my: 0.5, ease: "power3.in" },
-      ]);
+      ];
+      camera(tl, out, walkUp);
+      camera(tl, haze, walkUp);
       camera(tl, inside, [
         { at: 0.52, fx: 0.09, fy: 0.16, s: 2.6, mx: 0.5, my: 0.5 },
-        { at: 1, fx: 0.4, fy: 0.3, s: 1.04, ax: 0.64, ay: 0.46, mx: 0.5, my: 0.34, ease: "power2.out" },
+        { at: 1, fx: 0.4, fy: 0.3, s: 1.04, ax: 0.64, ay: 0.46, mfx: 0.4, mfy: 0.22, ms: 1.42, mx: 0.5, my: 0.3, ease: "power2.out" },
       ]);
+      tl.fromTo(q(".haze"), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.06);
       tl.fromTo(q(".veil"), { opacity: 1 }, { opacity: 0, duration: 0.14 }, 0.32)
         .fromTo(q(".in"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.54)
         .fromTo(q(".shade"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.6);
@@ -168,8 +176,8 @@
     scene(".s-nati", { rests: [0, 0.82], beats: [[".b1", 0, 0.48], [".b2", 0.54, 1.01]] }, (tl, q) => {
       const f = shot(q(".cam"), 1200 / 799);
       camera(tl, f, [
-        { at: 0, fx: 0.16, fy: 0.3, s: 1.55, ax: 0.26, ay: 0.48, mx: 0.5, my: 0.3 },
-        { at: 1, fx: 0.43, fy: 0.37, s: 1.14, ax: 0.68, ay: 0.44, mx: 0.45, my: 0.3, ms: 1.0 },
+        { at: 0, fx: 0.16, fy: 0.3, s: 1.55, ax: 0.26, ay: 0.48, mfx: 0.47, mfy: 0.32, mx: 0.66, my: 0.32, ms: 1.0 },
+        { at: 1, fx: 0.43, fy: 0.37, s: 1.14, ax: 0.68, ay: 0.44, mfx: 0.47, mfy: 0.32, mx: 0.5, my: 0.28, ms: 1.22 },
       ]);
     });
 
@@ -188,35 +196,44 @@
           gsap.fromTo(img, { yPercent: -7, scale: 1.16 }, { yPercent: 7, scale: 1.06, ease: "none", scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: 0.6 } });
           gsap.fromTo(card.querySelector(".card-photo"), { clipPath: "inset(12% 10% 12% 10%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.out", scrollTrigger: { trigger: card, start: "top 85%", end: "top 35%", scrub: 0.6 } });
         }
-        gsap.from(card.querySelectorAll(".card-text > *, .card-frame > *"), { autoAlpha: 0, y: 30, duration: 1, stagger: 0.1, ease: "power3.out", scrollTrigger: { trigger: card, start: "top 62%" } });
+        gsap.from(card.querySelectorAll(".card-text > *"), { autoAlpha: 0, y: 30, duration: 1, stagger: 0.1, ease: "power3.out", scrollTrigger: { trigger: card, start: "top 62%" } });
       }
     }
 
-    // 4. The juice bar: close on a pressed juice, then up to the window and the neon.
+    // 4. The juice bar: close on a pressed juice, then across the room to the crate of fruit and
+    //    the door the classes come out of.
     scene(".s-juice", { rests: [0, 0.82], beats: [[".b1", 0, 0.48], [".b2", 0.54, 1.01]] }, (tl, q) => {
-      const f = shot(q(".cam"), 765 / 1020);
-      camera(tl, f, [
-        { at: 0, fx: 0.52, fy: 0.72, s: 1.18, ax: 0.7, ay: 0.55, mx: 0.5, my: 0.3 },
-        { at: 1, fx: 0.43, fy: 0.27, s: 1.04, ax: 0.66, ay: 0.42, mx: 0.5, my: 0.28 },
+      camera(tl, shot(q(".cam"), 765 / 1020), [
+        { at: 0, fx: 0.52, fy: 0.72, s: 1.18, ax: 0.7, ay: 0.55, mfx: 0.52, mfy: 0.72, ms: 1.75, mx: 0.5, my: 0.3 },
+        { at: 0.6, fx: 0.5, fy: 0.62, s: 1.5, ax: 0.7, ay: 0.5, mfx: 0.52, mfy: 0.66, ms: 2, mx: 0.5, my: 0.3 },
       ]);
+      camera(tl, shot(q(".cam2"), 2048 / 1536), [
+        { at: 0.4, fx: 0.95, fy: 0.52, s: 2.3, ax: 0.7, ay: 0.5, mfx: 0.95, mfy: 0.56, ms: 1.9, mx: 0.6, my: 0.3 },
+        { at: 1, fx: 0.86, fy: 0.42, s: 1.45, ax: 0.74, ay: 0.46, mfx: 0.84, mfy: 0.36, ms: 1.28, mx: 0.5, my: 0.26, ease: "power2.out" },
+      ]);
+      tl.fromTo(q(".cam2"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.42);
     });
 
     // 5. Coffee: from the milk jug up to Nati laughing at the machine.
     scene(".s-coffee", { rests: [0, 0.82], beats: [[".b1", 0, 0.48], [".b2", 0.54, 1.01]] }, (tl, q) => {
       const f = shot(q(".cam"), 1200 / 799);
       camera(tl, f, [
-        { at: 0, fx: 0.64, fy: 0.74, s: 1.9, ax: 0.7, ay: 0.55, mx: 0.55, my: 0.28 },
+        { at: 0, fx: 0.64, fy: 0.74, s: 1.9, ax: 0.7, ay: 0.55, mfx: 0.62, mfy: 0.72, ms: 1.85, mx: 0.52, my: 0.3 },
         { at: 1, fx: 0.48, fy: 0.32, s: 1.14, ax: 0.66, ay: 0.4, mx: 0.5, my: 0.28, ms: 1.0 },
       ]);
     });
 
-    // 6. The room: the record sleeves, then out to the shelf and the panettone.
+    // 6. The room: the wall of sleeves, then into the window corner, the shelf and the panettone.
     scene(".s-room", { rests: [0, 0.82], beats: [[".b1", 0, 0.48], [".b2", 0.54, 1.01]] }, (tl, q) => {
-      const f = shot(q(".cam"), 1200 / 1600);
-      camera(tl, f, [
-        { at: 0, fx: 0.58, fy: 0.33, s: 1.18, ax: 0.66, ay: 0.42, mx: 0.5, my: 0.3 },
-        { at: 1, fx: 0.5, fy: 0.42, s: 1.02, ax: 0.62, ay: 0.46, mx: 0.35, my: 0.3 },
+      camera(tl, shot(q(".wall"), 2048 / 1536), [
+        { at: 0, fx: 0.42, fy: 0.3, s: 1.62, ax: 0.62, ay: 0.46, mfx: 0.42, mfy: 0.25, ms: 1.35, mx: 0.5, my: 0.28 },
+        { at: 0.6, fx: 0.34, fy: 0.32, s: 2.1, ax: 0.6, ay: 0.48, mfx: 0.34, mfy: 0.26, ms: 1.8, mx: 0.5, my: 0.3 },
       ]);
+      camera(tl, shot(q(".cam"), 1200 / 1600), [
+        { at: 0.4, fx: 0.55, fy: 0.36, s: 1.4, ax: 0.62, ay: 0.46, mfx: 0.4, mfy: 0.42, ms: 1.5, mx: 0.5, my: 0.3 },
+        { at: 1, fx: 0.5, fy: 0.46, s: 1.0, ax: 0.62, ay: 0.46, mfx: 0.3, mfy: 0.42, ms: 1.2, mx: 0.45, my: 0.3, ease: "power2.out" },
+      ]);
+      tl.fromTo(q(".cam"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.42);
     });
 
     // 7. Visit: the close rises in.
@@ -301,7 +318,9 @@
           const d = Math.sign(deltaY);
           if (!paced(d)) return true;
           event.preventDefault();
-          const now = performance.now(), abs = Math.abs(deltaY);
+          // Time gestures by when the wheel moved, not when this ran: while the page is busy, one flick's
+          // events arrive in clumps, and the gaps between clumps would pass for new gestures.
+          const now = event.timeStamp || performance.now(), abs = Math.abs(deltaY);
           const fresh = now - g.last > QUIET || d !== g.dir || (abs > 24 && abs > g.abs * 2.2 && now - g.started > 380);
           g.last = now; g.abs = abs;
           if (fresh) {
