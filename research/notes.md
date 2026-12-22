@@ -278,46 +278,33 @@ Quotes:
 - No delivery-app listing, so there's no online ordering of any kind.
 - The things that make the place itself (Nati, the record sleeves, the chalkboard, Nonna's sauce, the Italian shelf) aren't on any page.
 
-## 14. Design reasoning (rebuild, 18 Dec 2026)
+## 14. Design reasoning (second rebuild, 22 Dec 2026)
 
-The standard is **One Shot Sakura** (https://oneshot-sakura.vercel.app), the reference given for every site: a
-site that "transitions like a story", where the flow matters more than the art. The benchmarks are the two
-builds held up as right, Brook House (an evening told on scroll) and Boots & Daisies. The first Nati's build
-missed all of it, with drawn SVG products and a drink builder in a generic layout, and was scrapped.
+The standard is **One Shot Sakura** (https://oneshot-sakura.vercel.app): a site that "transitions like a story",
+where the flow matters more than the art. The benchmarks are Brook House and Boots & Daisies.
 
-- **One story, six scenes.** The first rebuild followed the café's hours with a clock in the top bar. The user found
-  the time-of-day device confusing and too many slides for too little information, so it was removed. Each scene
-  now carries real content: what Nati's is, Nati himself, the food, the juice bar and shakes, coffee, and the
-  room and the shelf. The camera still moves over Nati's own photographs, aimed at real subjects; there are no
-  illustrations.
-- **The walk-in.** The opening pushes into the "NATI'S" lettering on the shop window and cuts to the inside shot,
-  where the same lettering reads backwards on the glass. That match cut is the "flow" moment.
-- **Sakura's devices, in Nati's terms:**
-  - The drifting petals become pomegranate seeds, from the logo on the fascia.
-  - The red seal becomes a raspberry seal with the pomegranate.
-  - The Japanese line above each English line becomes a short Italian one (Buongiorno, Mezzogiorno, Ci vediamo), for
-    an Italian-born chef.
-  - The poem is Nati's own sentence from the council interview.
-  - The still scene (Sakura's cat) is the 3pm latte.
-  - The dark invitation at the end is "Pull up a chair."
-- **Brand.** Raspberry `#B5455A` from the fascia, and pink from the pavement chairs. The pomegranate mark is
-  redrawn from the sign. The fascia's wide capitals are set in Josefin Sans for the wordmark, labels and buttons.
-  The story lines are in a light Cormorant Garamond, Sakura's register, which suits the hand-lettered
-  chalkboard better than a second sans would.
-- **Paper and night.** Paper sections between photo scenes, as in Sakura, and a dark close, as in Sakura and
-  Brook House.
-- **Pacing.** This was the user's own point on Brook House and Daisies: never stop halfway, never need two scrolls
-  to leave a slide. Every beat is a rest point, one gesture moves one beat however hard, small nudges spring
-  back, and the keys step beat by beat. It's tested with real wheel gestures: 22 of 22 flicks land on the next
-  beat.
-- **The shop** mixes large signature cards with cards that hold lists:
-  - The signature cards are the ginseng latte, Nati's own tomato sauce and the panettone.
-  - The list cards are the juices, shakes, coffee and lunch boxes, each a photo above its rows.
-  - The product cards are the beans and biscuits.
-  - Everything is paid in advance through Shopify's Storefront API and checkout, which needs no server on a static
-    site. Nati manages products and photos in the Shopify app.
-  - Products without a photo show a label in the fascia's raspberry rather than drawn packaging.
-  - Only things on the café's own counter and shelf are sold.
+Two versions came before. The first (drawn products and a drink builder) was scrapped as generic. The second moved a
+camera over dimmed photographs with small serif lines on top. It flowed, but any restaurant could have had it, and the
+blurred opening was disliked. This one starts from what is only true of Nati's.
+
+- **The walls are the design.** The café is painted raspberry, teal and pink, with a blackboard and white shelves.
+  Those are the page's grounds, at full strength, one to a stop. Before, they were only visible through a dark shade.
+- **Cut-outs, not dimmed photographs.** Nati, his crates, his lunch boxes and his chairs stand on those walls. It
+  uses the photos that exist (small, mixed in quality, a few phone shots) at sizes they can hold, and there
+  is no drawn decoration.
+- **Two voices.** The fascia's wide capitals name things, as his signs do. The light serif speaks: Nati's words, and
+  the lines that welcome you in.
+- **The sign becomes the shop.** The opening is his sign; scrolling hangs it on the building, then goes in through the
+  window, where the lettering reads backwards. That is the one big transition, and it says where you are.
+- **Then a walk, sideways.** Inside, you walk past the counter instead of turning pages. Each wall arrives while the last
+  one leaves, so nothing cuts or fades between stops.
+- **Sakura's devices, in Nati's terms.** The petals are pomegranate seeds, from the logo. The seal is the pomegranate.
+- **Pacing.** Never stop halfway, never overshoot, never need two scrolls. Eleven stops, one gesture each,
+  tested with hard flicks, wheel spins, slow notches and swipes, and with the page kept busy.
+- **The menu is the blackboard,** with Nati standing behind it.
+- **The shop** mixes large signature pieces, each a painted wall with the thing itself on it, with cards that hold lists.
+  Everything is paid in advance through Shopify, which needs no server on a static site. Only things on the café's own
+  counter and shelf are sold.
 
 ## 15. Open questions for Nati
 

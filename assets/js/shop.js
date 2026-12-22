@@ -19,7 +19,14 @@
   const byId = Object.fromEntries(products.map((p) => [p.id, p]));
   const chosen = Object.fromEntries(products.map((p) => [p.id, Object.fromEntries((p.choices || []).map((c) => [c.name, c.values[0][0]]))]));
 
+  // A product whose picture is a cut-out stands on one of the café's painted walls (image.wall).
+  const wallOf = (p) => (p.image ? !p.image.remote && p.image.wall : p.panel && p.panel.wall);
+  const wall = (p) => (wallOf(p) ? ` on-wall ${wallOf(p)}` : "");
   const media = (p, cls) => {
+    if (p.image && wallOf(p)) {
+      const i = p.image;
+      return `<figure class="${cls} cutout"><img src="${ROOT + esc(i.src)}" alt="${esc(i.alt)}" width="${i.w}" height="${i.h}" loading="lazy" style="--w:${i.size || "60%"};--x:${i.x || "50%"};--y:${i.y || "50%"};--turn:${i.turn || "0deg"}">${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</figure>`;
+    }
     if (p.image) {
       const src = p.image.remote ? p.image.src : ROOT + p.image.src;
       const webp = p.image.webp && !p.image.remote ? `<source type="image/webp" srcset="${ROOT + p.image.webp}">` : "";
@@ -44,7 +51,7 @@
   const card = (p) => {
     if (p.layout === "signature") {
       const single = p.rows.length === 1;
-      return `<article class="sig" data-product="${esc(p.id)}">
+      return `<article class="sig${wall(p)}" data-product="${esc(p.id)}">
         ${media(p, "sig-media")}
         <div class="sig-body">
           <p class="kicker">${esc(p.kicker)}</p>
@@ -56,7 +63,7 @@
       </article>`;
     }
     if (p.layout === "list") {
-      return `<article class="lcard" data-product="${esc(p.id)}">
+      return `<article class="lcard${wall(p)}" data-product="${esc(p.id)}">
         ${media(p, "lcard-media")}
         <div class="lcard-body">
           <p class="kicker">${esc(p.kicker)}</p>
@@ -67,7 +74,7 @@
         </div>
       </article>`;
     }
-    return `<article class="pcard" data-product="${esc(p.id)}">
+    return `<article class="pcard${wall(p)}" data-product="${esc(p.id)}">
       ${media(p, "pcard-media")}
       <div class="pcard-body">
         <p class="kicker">${esc(p.kicker)}</p>
@@ -120,8 +127,6 @@
     }
   };
   if (tabsEl) tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-filter]"); if (b) applyFilter(b.dataset.filter); });
-  // The doors at the top open their half of the shop with everything showing.
-  for (const d of $$(".door")) d.addEventListener("click", () => { if (current !== "all") applyFilter("all", { scroll: false }); });
   const fromHash = location.hash.slice(1);
   if (keys.includes(fromHash)) applyFilter(fromHash, { scroll: false, push: false });
   window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (keys.includes(h)) applyFilter(h, { push: false }); });
@@ -216,6 +221,12 @@
   };
   $("[data-days]").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (!b) return; dayIdx = Number(b.dataset.day); slot = null; renderTimes(); });
   $("[data-slots]").addEventListener("click", (e) => { const b = e.target.closest("[data-slot]"); if (!b) return; slot = Number(b.dataset.slot); renderTimes(); $("[data-error-slot]").hidden = true; });
+
+  const earliest = $("[data-earliest]"), first = days()[0];
+  if (earliest && first) {
+    earliest.textContent = `Earliest collection: ${first.label.toLowerCase()}, ${clock(first.slots[0])}`;
+    earliest.hidden = false;
+  }
 
   // ---------- Opening and closing the basket ----------
   let lastFocus = null;

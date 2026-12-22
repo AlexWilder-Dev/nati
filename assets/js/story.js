@@ -1,7 +1,8 @@
 // Nati's Whole Foods: the home page, told on scroll.
-// Each pinned scene holds still while the camera moves over one of Nati's photographs and its
-// words come in. Everything readable is in the HTML; this only animates it. Without GSAP, or
-// with reduced motion, the page shows each scene finished.
+// The sign folds down onto the shopfront and the camera goes in through the window; then one long
+// walk past the counter, a painted wall at a time, out into the lounge; then the shelf, and the street.
+// Everything readable is in the HTML; this only moves it. Without GSAP, or with reduced motion,
+// the page shows each part finished.
 {
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -31,7 +32,7 @@
         const target = document.querySelector(a.getAttribute("href"));
         if (!target || !lenis) return;
         e.preventDefault();
-        lenis.scrollTo(target, { offset: -70, duration: 2.2 });
+        lenis.scrollTo(target, { offset: target.id === "visit" ? 0 : -70, duration: 2.2, force: true });
       });
     }
 
@@ -39,20 +40,40 @@
     const top = document.querySelector(".top");
     const THEMES = {
       // shade: a soft fall-off behind the bar, so it reads over any photograph
-      light: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0)", shade: "rgba(247, 226, 229, 0.62)" },
-      paper: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0.92)", shade: "rgba(242, 236, 227, 0)" },
-      dark: { fg: "#f4ede3", bg: "rgba(20, 15, 13, 0)", shade: "rgba(20, 15, 13, 0.72)" },
-      night: { fg: "#f4ede3", bg: "rgba(27, 23, 21, 0.94)", shade: "rgba(27, 23, 21, 0)" },
+      onDark: { fg: "#f4ede3", shade: "rgba(20, 15, 13, 0)" },          // painted walls: raspberry, teal, chalkboard
+      onLight: { fg: "#1f1b19", shade: "rgba(242, 236, 227, 0)" },      // blush, paper, latte
+      street: { fg: "#1f1b19", shade: "rgba(247, 226, 229, 0.62)" },    // the shopfront photo
+      photo: { fg: "#f4ede3", shade: "rgba(20, 15, 13, 0.72)" },        // photos taken inside
+      // below the story the page scrolls freely, so the bar takes a backing for words to pass under
+      sign: { fg: "#f4ede3", bg: "rgba(168, 60, 81, 0.96)", shade: "rgba(20, 15, 13, 0)" },
+      night: { fg: "#f4ede3", bg: "rgba(27, 23, 21, 0.96)", shade: "rgba(20, 15, 13, 0)" },
     };
     let themeNow = "";
     const theme = (name) => {
       if (name === themeNow) return;
       themeNow = name;
       const t = THEMES[name];
-      top.classList.toggle("light", name === "light" || name === "paper");
-      gsap.to(root, { "--fg": t.fg, "--top-bg": t.bg, "--top-shade": t.shade, duration: 0.6, overwrite: "auto" });
+      const light = name === "onLight" || name === "street";
+      top.classList.toggle("light", light);
+      root.dataset.ground = light ? "light" : "dark"; // the seeds take their colours from this
+      gsap.to(root, { "--fg": t.fg, "--top-bg": t.bg || "rgba(27, 23, 21, 0)", "--top-shade": t.shade, duration: 0.45, overwrite: "auto" });
     };
-    theme("light");
+    // Each scene says which theme applies from which point; the last one passed is the one showing.
+    const themeMarks = []; // { el, at: 0 → 1 through the scene (or null: when its top arrives), by: px later, name }
+    let marks = [];
+    const measureThemes = () => {
+      marks = themeMarks.map(({ el, at, by = 0, name }) => {
+        const y = el.getBoundingClientRect().top + window.scrollY;
+        return [at === null ? y - 40 + by : y + at * (el.offsetHeight - window.innerHeight), name];
+      }).sort((m, n) => m[0] - n[0]);
+      showTheme();
+    };
+    const showTheme = () => {
+      const y = window.scrollY + 2;
+      let name = "onDark";
+      for (const [from, n] of marks) if (y >= from) name = n;
+      theme(name);
+    };
 
     // ---------- The camera ----------
     // Each photograph sits in a frame sized to cover the screen. A camera position is a point
@@ -71,7 +92,7 @@
       }
     };
     const shot = (layer, ratio) => {
-      const f = { node: layer.querySelector(":scope > picture, :scope > .frame"), ratio, W: 0, H: 0 };
+      const f = { node: layer.querySelector(":scope > picture"), ratio, W: 0, H: 0 };
       frames.push(f);
       sizeFrames();
       return f;
@@ -98,8 +119,8 @@
 
     // ---------- Scenes ----------
     // rests: where a scene is meant to be seen at rest (0 → 1 through the scene).
-    // beats: blocks of words, each shown over a window of the scene. They switch with a short
-    //        timed fade (lists arriving line by line), so nothing is left half-faded mid-scroll.
+    // beats: blocks of words, each shown over a window of the scene, switched with a short timed
+    //        fade so nothing is left half-faded mid-scroll.
     const zones = [];
     const timelines = [];
     ScrollTrigger.addEventListener("refresh", () => {
@@ -108,147 +129,162 @@
         tl.progress(p < 0.5 ? p + 0.002 : p - 0.002, true).progress(p, true);
       }
     });
-    const scene = (sel, { rests = [0], beats = [], themes = [[0, "dark"]] }, build) => {
+    const scene = (sel, { rests = [0], beats = [], themes = [[0, "photo"]] }, build) => {
       const el = document.querySelector(sel);
       if (!el) return;
       zones.push({ el, rests });
+      for (const [at, name] of themes) themeMarks.push({ el, at, name });
       const beatEls = beats.map(([s, from, to]) => ({ node: el.querySelector(s), from, to, shown: null }));
       const showBeats = (p, instant) => {
         for (const b of beatEls) {
           const want = p >= b.from && p < b.to;
           if (want === b.shown || !b.node) continue;
           b.shown = want;
-          const items = b.node.querySelectorAll(".list li, .things li");
-          gsap.killTweensOf([b.node, ...items]);
-          if (instant) { gsap.set(b.node, { autoAlpha: want ? 1 : 0, y: 0 }); gsap.set(items, { autoAlpha: 1, x: 0 }); }
-          else if (want) {
-            gsap.fromTo(b.node, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.1, ease: "power3.out" });
-            if (items.length) gsap.fromTo(items, { autoAlpha: 0, x: -18 }, { autoAlpha: 1, x: 0, duration: 0.6, delay: 0.35, stagger: 0.06, ease: "power2.out" });
-          } else gsap.to(b.node, { autoAlpha: 0, y: -18, duration: 0.35, ease: "power2.in" });
+          gsap.killTweensOf(b.node);
+          if (instant) gsap.set(b.node, { autoAlpha: want ? 1 : 0, y: 0 });
+          else if (want) gsap.fromTo(b.node, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.1, ease: "power3.out" });
+          else gsap.to(b.node, { autoAlpha: 0, y: -18, duration: 0.3, ease: "power2.in" });
         }
       };
       showBeats(0, true);
-      const themeAt = (p) => { let name = themes[0][1]; for (const [from, n] of themes) if (p >= from) name = n; return name; };
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: el, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true,
-          onUpdate: (st) => { showBeats(st.progress, false); theme(themeAt(st.progress)); },
+          onUpdate: (st) => showBeats(st.progress, false),
         },
       });
-      ScrollTrigger.create({ trigger: el, start: "top 50%", end: "bottom 50%", onToggle: (st) => st.isActive && theme(themeAt(st.direction > 0 ? 0 : 1)) });
-      build(tl, (s) => el.querySelector(s), (s) => el.querySelectorAll(s), el);
+      build(tl, (s) => el.querySelector(s), (s) => [...el.querySelectorAll(s)], el);
       tl.to({}, { duration: 0.0001 }, 1); // every timeline spans 0 → 1
       tl.progress(0.001).progress(0); // show the opening frame before the first scroll
       timelines.push(tl);
       return tl;
     };
 
-    // 1. The corner of Fulham High Street. The camera goes in through the window's "Nati's"
-    //    lettering and comes out inside, where the same lettering reads backwards on the glass.
-    //    At rest the photo is out of focus behind the name; the first scroll pulls it sharp.
+    // 1. The sign. It fills the screen, then folds down onto the raspberry fascia in the photograph while
+    //    the name shrinks onto the window, exactly over the shop's own lettering. The camera carries on
+    //    through that lettering and comes out inside, where it reads backwards on the glass. The last
+    //    third is lapped by the walk: its first wall slides in across the room.
+    const IN = 2 / 3; // "Come in." at rest
     scene(".s-open", {
-      rests: [0, 0.86],
-      beats: [[".title", 0, 0.34], [".b1", 0.66, 1.01]],
-      themes: [[0, "light"], [0.6, "dark"]],
+      rests: [0, IN],
+      beats: [[".title", 0, 0.05], [".b1", 0.55, 1.01]],
+      themes: [[0, "onDark"], [0.2, "street"], [0.46, "photo"]],
     }, (tl, q) => {
       const out = shot(q(".out"), 1200 / 799);
-      const haze = shot(q(".haze"), 1200 / 799);
       const inside = shot(q(".in"), 765 / 1020);
-      const walkUp = [
-        { at: 0, fx: 0.55, fy: 0.42, s: 1.0, mx: 0.5, my: 0.5 },
-        { at: 0.4, fx: 0.56, fy: 0.45, s: 1.55, ms: 1.7, mx: 0.5, my: 0.5 },
-        { at: 0.62, fx: 0.562, fy: 0.465, s: 4.2, ms: 4.4, mx: 0.5, my: 0.5, ease: "power3.in" },
-      ];
-      camera(tl, out, walkUp);
-      camera(tl, haze, walkUp);
+      camera(tl, out, [
+        { at: 0, fx: 0.57, fy: 0.3, s: 1.35, ms: 1.25, mx: 0.5, my: 0.4 },
+        { at: 0.28, fx: 0.55, fy: 0.42, s: 1.0, mx: 0.5, my: 0.5, ease: "power2.out" },
+        { at: 0.36, fx: 0.555, fy: 0.44, s: 1.1, mx: 0.5, my: 0.5 },
+        { at: 0.52, fx: 0.562, fy: 0.465, s: 4.4, mx: 0.5, my: 0.5, ease: "power2.in" },
+      ]);
       camera(tl, inside, [
-        { at: 0.52, fx: 0.09, fy: 0.16, s: 2.6, mx: 0.5, my: 0.5 },
-        { at: 1, fx: 0.4, fy: 0.3, s: 1.04, ax: 0.64, ay: 0.46, mfx: 0.4, mfy: 0.22, ms: 1.42, mx: 0.5, my: 0.3, ease: "power2.out" },
+        { at: 0.44, fx: 0.09, fy: 0.16, s: 2.6, mx: 0.5, my: 0.5 },
+        { at: IN, fx: 0.51, fy: 0.43, s: 1.06, ax: 0.541, ay: 0.5, mfx: 0.46, mfy: 0.43, ms: 1.3, mx: 0.5, my: 0.34, ease: "power2.out" },
+        { at: 1, fx: 0.56, fy: 0.44, s: 1.14, ax: 0.5, ay: 0.5, mfx: 0.54, mfy: 0.44, ms: 1.38, mx: 0.42, my: 0.34 },
       ]);
-      tl.fromTo(q(".haze"), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.06);
-      tl.fromTo(q(".veil"), { opacity: 1 }, { opacity: 0, duration: 0.14 }, 0.32)
-        .fromTo(q(".in"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.54)
-        .fromTo(q(".shade"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.6);
+      tl.fromTo(q(".in"), { opacity: 0 }, { opacity: 1, duration: 0.07 }, 0.46)
+        .fromTo(q(".shade"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.52);
+
+      // Nati and his crates go down behind the counter.
+      tl.fromTo(q(".hero-nati"), { yPercent: 0 }, { yPercent: 112, duration: 0.17, ease: "power2.in" }, 0)
+        .fromTo(q(".hero-crates"), { yPercent: 0, xPercent: 0 }, { yPercent: 130, xPercent: -14, duration: 0.14, ease: "power2.in" }, 0);
+
+      // The sign's corners travel from the corners of the screen to the corners of the fascia, and the
+      // name to the lettering on the glass, both wherever the camera has put them.
+      const sign = q(".sign"), word = q(".wordmark"), stage = q(".stage");
+      const FASCIA = [[536, 92], [840, -27], [840, 63], [536, 193]].map(([x, y]) => [x / 1200, y / 799]);
+      const GLASS = { x: 674 / 1200, y: 373 / 799, w: 116 / 1200 };
+      const k = { sign: 0, word: 0 };
+      const smooth = gsap.parseEase("power2.inOut");
+      const fold = () => {
+        const X = Number(gsap.getProperty(out.node, "x")), Y = Number(gsap.getProperty(out.node, "y")), S = Number(gsap.getProperty(out.node, "scaleX"));
+        const at = (fx, fy) => [X + fx * out.W * S, Y + fy * out.H * S];
+        const vw = stage.clientWidth, vh = stage.clientHeight;
+        const from = [[-2, -2], [vw + 2, -2], [vw + 2, vh + 2], [-2, vh + 2]], t = smooth(k.sign);
+        const pts = FASCIA.map(([fx, fy], i) => { const [x, y] = at(fx, fy); return `${(from[i][0] + (x - from[i][0]) * t).toFixed(1)}px ${(from[i][1] + (y - from[i][1]) * t).toFixed(1)}px`; });
+        sign.style.clipPath = k.sign > 0 ? `polygon(${pts.join(",")})` : "none";
+        const w = word.offsetWidth, cx = vw / 2, cy = word.offsetTop + word.offsetHeight / 2, u = smooth(k.word);
+        const [gx, gy] = at(GLASS.x, GLASS.y), s = 1 + ((GLASS.w * out.W * S) / w - 1) * u;
+        gsap.set(word, { xPercent: -50, x: (gx - cx) * u, y: (gy - cy) * u, scale: s });
+      };
+      tl.fromTo(k, { sign: 0 }, { sign: 1, duration: 0.24, onUpdate: fold }, 0.06)
+        .fromTo(k, { word: 0 }, { word: 1, duration: 0.23, onUpdate: fold }, 0.07)
+        .to({}, { duration: 0.2, onUpdate: fold }, 0.28)
+        .fromTo(sign, { opacity: 1 }, { opacity: 0, duration: 0.05 }, 0.27)
+        .fromTo(word, { opacity: 1 }, { opacity: 0, duration: 0.05 }, 0.3);
     });
 
-    // 2. Nati: from the chalkboard across to the man who wrote it.
-    scene(".s-nati", { rests: [0, 0.82], beats: [[".b1", 0, 0.48], [".b2", 0.54, 1.01]] }, (tl, q) => {
-      const f = shot(q(".cam"), 1200 / 799);
-      camera(tl, f, [
-        { at: 0, fx: 0.16, fy: 0.3, s: 1.55, ax: 0.26, ay: 0.48, mfx: 0.47, mfy: 0.32, mx: 0.66, my: 0.32, ms: 1.0 },
-        { at: 1, fx: 0.43, fy: 0.37, s: 1.14, ax: 0.68, ay: 0.44, mfx: 0.47, mfy: 0.32, mx: 0.5, my: 0.28, ms: 1.22 },
-      ]);
-    });
-
-    // 3. The food, on paper. Cards drift past their words.
-    const counter = document.querySelector(".counter");
-    if (counter) {
-      zones.push({ el: counter, targets: [counter.querySelector(".chapter"), ...counter.querySelectorAll(".card")] });
-      ScrollTrigger.create({ trigger: counter, start: "top 50%", end: "bottom 50%", onToggle: (st) => st.isActive && theme("paper") });
-      gsap.from(counter.querySelectorAll(".chapter > *"), {
-        autoAlpha: 0, y: 34, duration: 1.1, stagger: 0.18, ease: "power3.out",
-        scrollTrigger: { trigger: counter, start: "top 62%" },
+    // 2. The walk: the wall slides past, a bay to each stop. Things nearer to you (data-depth) pass
+    //    faster than the wall, things further away slower, and some turn a little as they go by.
+    const walk = document.querySelector(".s-walk");
+    if (walk) {
+      const bays = [...walk.querySelectorAll(".bay")], N = bays.length, step = 1 / N;
+      const grounds = bays.map((b) => (b.matches(".photo") ? "photo" : b.matches(".blush, .paper, .tan") ? "onLight" : "onDark"));
+      scene(".s-walk", {
+        rests: bays.map((_, i) => (i + 1) * step),
+        themes: grounds.map((g, i) => [(i + 0.5) * step, g]),
+      }, (tl, q) => {
+        const vw = () => window.innerWidth;
+        // at rest a bay sits exactly on the screen, never a sliver of the next one
+        const square = (x) => { const n = parseFloat(x), near = Math.round(n / vw()) * vw(); return `${Math.abs(n - near) < 2 ? near : n}px`; };
+        tl.fromTo(q(".track"), { x: () => vw() }, { x: () => -(N - 1) * vw(), duration: 1, modifiers: { x: square } }, 0);
+        bays.forEach((bay, i) => {
+          const from = i * step, here = from + step, last = i === N - 1;
+          for (const o of bay.querySelectorAll("[data-depth]")) {
+            const d = Number(o.dataset.depth), turn = Number(o.dataset.turn || 0);
+            tl.fromTo(o, { x: () => d * vw(), rotation: turn * 2 }, { x: 0, rotation: turn, duration: step }, from);
+            if (!last) tl.to(o, { x: () => -d * vw(), rotation: 0, duration: step }, here);
+          }
+          // the words trail the wall slightly, line after line, and settle as it stops
+          const lines = bay.querySelectorAll(".words > *:not(.list), .list li");
+          lines.forEach((l, n) => tl.fromTo(l, { x: () => vw() * (0.05 + Math.min(n, 9) * 0.022) }, { x: 0, duration: step * 0.86, ease: "power2.out" }, from + step * 0.14));
+        });
+        camera(tl, shot(q(".wall"), 2048 / 1536), [
+          { at: 1 - step, fx: 0.24, fy: 0.3, s: 1.5, ax: 0.5, ay: 0.46, mfx: 0.2, mfy: 0.25, ms: 1.35, mx: 0.5, my: 0.28 },
+          { at: 1, fx: 0.42, fy: 0.3, s: 1.42, ax: 0.62, ay: 0.46, mfx: 0.42, mfy: 0.25, ms: 1.35, mx: 0.5, my: 0.28, ease: "none" },
+        ]);
       });
-      for (const card of counter.querySelectorAll(".card")) {
-        const img = card.querySelector(".card-photo img");
-        if (img) {
-          gsap.fromTo(img, { yPercent: -7, scale: 1.16 }, { yPercent: 7, scale: 1.06, ease: "none", scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: 0.6 } });
-          gsap.fromTo(card.querySelector(".card-photo"), { clipPath: "inset(12% 10% 12% 10%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.out", scrollTrigger: { trigger: card, start: "top 85%", end: "top 35%", scrub: 0.6 } });
-        }
-        gsap.from(card.querySelectorAll(".card-text > *"), { autoAlpha: 0, y: 30, duration: 1, stagger: 0.1, ease: "power3.out", scrollTrigger: { trigger: card, start: "top 62%" } });
-      }
+      // Tabbing to a link further along the wall walks there.
+      walk.addEventListener("focusin", (e) => {
+        const i = bays.findIndex((b) => b.contains(e.target));
+        if (i < 0 || !lenis || !e.target.matches(":focus-visible")) return;
+        const y = walk.getBoundingClientRect().top + window.scrollY + (i + 1) * step * (walk.offsetHeight - window.innerHeight);
+        if (Math.abs(y - lenis.scroll) > 4) lenis.scrollTo(y, { duration: 1, force: true });
+      });
     }
 
-    // 4. The juice bar: close on a pressed juice, then across the room to the crate of fruit and
-    //    the door the classes come out of.
-    scene(".s-juice", { rests: [0, 0.82], beats: [[".b1", 0, 0.48], [".b2", 0.54, 1.01]] }, (tl, q) => {
-      camera(tl, shot(q(".cam"), 765 / 1020), [
-        { at: 0, fx: 0.52, fy: 0.72, s: 1.18, ax: 0.7, ay: 0.55, mfx: 0.52, mfy: 0.72, ms: 1.75, mx: 0.5, my: 0.3 },
-        { at: 0.6, fx: 0.5, fy: 0.62, s: 1.5, ax: 0.7, ay: 0.5, mfx: 0.52, mfy: 0.66, ms: 2, mx: 0.5, my: 0.3 },
-      ]);
-      camera(tl, shot(q(".cam2"), 2048 / 1536), [
-        { at: 0.4, fx: 0.95, fy: 0.52, s: 2.3, ax: 0.7, ay: 0.5, mfx: 0.95, mfy: 0.56, ms: 1.9, mx: 0.6, my: 0.3 },
-        { at: 1, fx: 0.86, fy: 0.42, s: 1.45, ax: 0.74, ay: 0.46, mfx: 0.84, mfy: 0.36, ms: 1.28, mx: 0.5, my: 0.26, ease: "power2.out" },
-      ]);
-      tl.fromTo(q(".cam2"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.42);
-    });
+    // 3. The shelf by the window: each thing is set down on it as you arrive.
+    const home = document.querySelector(".s-home");
+    if (home) {
+      zones.push({ el: home, rests: [0] });
+      themeMarks.push({ el: home, at: null, name: "onLight" });
+      const packs = [...home.querySelectorAll(".shelf img")].reverse();
+      gsap.set(packs, { yPercent: -36, autoAlpha: 0 });
+      ScrollTrigger.create({
+        trigger: home, start: "top 45%",
+        onEnter: () => gsap.to(packs, { yPercent: 0, autoAlpha: 1, duration: 0.75, stagger: 0.13, delay: 0.1, ease: "power3.in", overwrite: true }),
+        onLeaveBack: () => gsap.to(packs, { yPercent: -36, autoAlpha: 0, duration: 0.3, overwrite: true }),
+      });
+      gsap.fromTo(home.querySelectorAll(".shelf-words > *"), { y: 70 }, { y: 0, stagger: 0.12, ease: "power2.out", scrollTrigger: { trigger: home, start: "top 90%", end: "top top", scrub: 0.6 } });
+    }
 
-    // 5. Coffee: from the milk jug up to Nati laughing at the machine.
-    scene(".s-coffee", { rests: [0, 0.82], beats: [[".b1", 0, 0.48], [".b2", 0.54, 1.01]] }, (tl, q) => {
-      const f = shot(q(".cam"), 1200 / 799);
-      camera(tl, f, [
-        { at: 0, fx: 0.64, fy: 0.74, s: 1.9, ax: 0.7, ay: 0.55, mfx: 0.62, mfy: 0.72, ms: 1.85, mx: 0.52, my: 0.3 },
-        { at: 1, fx: 0.48, fy: 0.32, s: 1.14, ax: 0.66, ay: 0.4, mx: 0.5, my: 0.28, ms: 1.0 },
-      ]);
-    });
-
-    // 6. The room: the wall of sleeves, then into the window corner, the shelf and the panettone.
-    scene(".s-room", { rests: [0, 0.82], beats: [[".b1", 0, 0.48], [".b2", 0.54, 1.01]] }, (tl, q) => {
-      camera(tl, shot(q(".wall"), 2048 / 1536), [
-        { at: 0, fx: 0.42, fy: 0.3, s: 1.62, ax: 0.62, ay: 0.46, mfx: 0.42, mfy: 0.25, ms: 1.35, mx: 0.5, my: 0.28 },
-        { at: 0.6, fx: 0.34, fy: 0.32, s: 2.1, ax: 0.6, ay: 0.48, mfx: 0.34, mfy: 0.26, ms: 1.8, mx: 0.5, my: 0.3 },
-      ]);
-      camera(tl, shot(q(".cam"), 1200 / 1600), [
-        { at: 0.4, fx: 0.55, fy: 0.36, s: 1.4, ax: 0.62, ay: 0.46, mfx: 0.4, mfy: 0.42, ms: 1.5, mx: 0.5, my: 0.3 },
-        { at: 1, fx: 0.5, fy: 0.46, s: 1.0, ax: 0.62, ay: 0.46, mfx: 0.3, mfy: 0.42, ms: 1.2, mx: 0.45, my: 0.3, ease: "power2.out" },
-      ]);
-      tl.fromTo(q(".cam"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.42);
-    });
-
-    // 7. Visit: the close rises in.
+    // 4. Visit: the sign again, and the pink chairs outside.
     const close = document.querySelector(".s-close");
     if (close) {
-      ScrollTrigger.create({ trigger: close, start: "top 60%", end: "bottom bottom", onToggle: (st) => st.isActive && theme("night") });
-      gsap.from(close.querySelectorAll(".wrap > *:not(.info)"), {
-        autoAlpha: 0, y: 46, duration: 1.1, stagger: 0.12, ease: "power3.out",
-        scrollTrigger: { trigger: close, start: "top 62%" },
-      });
+      themeMarks.push({ el: close, at: null, name: "onDark" }, { el: close, at: null, by: 80, name: "sign" }, { el: close.querySelector(".info"), at: null, name: "night" });
+      const chairs = close.querySelector(".o-chairs");
+      if (chairs) gsap.fromTo(chairs, { xPercent: 26 }, { xPercent: 0, ease: "power2.out", scrollTrigger: { trigger: close, start: "top bottom", end: "top top", scrub: 0.6 } });
+      gsap.fromTo(close.querySelectorAll(".pavement .wrap > *"), { y: 60 }, { y: 0, stagger: 0.1, ease: "power2.out", scrollTrigger: { trigger: close, start: "top 90%", end: "top top", scrub: 0.6 } });
     }
+    ScrollTrigger.addEventListener("refresh", measureThemes);
+    window.addEventListener("scroll", showTheme, { passive: true });
+    measureThemes();
 
     // ---------- Pacing ----------
-    // The story is a row of rest points, one per beat: inside each pinned scene, the food chapter
-    // and each of its cards, and the start of the close. Inside the story, one gesture is one beat,
+    // The story is a row of rest points: the sign, "Come in.", each bay of the walk, the shelf, and
+    // the start of the close. Inside the story, one gesture is one beat,
     // however hard it is: a wheel flick, a trackpad swipe (with its long momentum tail) or a swipe
     // on a phone moves to the next rest and no further. Everything else in that gesture is absorbed,
     // so a hard flick can never skip a scene. A fresh gesture starts after a short pause, or when a
@@ -262,25 +298,8 @@
       const measure = () => {
         const vh = window.innerHeight, out = [];
         for (const z of zones) {
-          if (z.rests) {
-            const t = pageTop(z.el), h = z.el.offsetHeight;
-            for (const p of z.rests) out.push(t + p * (h - vh));
-          } else {
-            const zt = pageTop(z.el);
-            for (const t of z.targets) {
-              const tt = pageTop(t), h = t.offsetHeight;
-              if (h > vh * 0.86) {
-                // Taller than the screen (a card on a phone): rest with its top in view, then step
-                // down until its foot is in view too, so nothing in it is skipped.
-                const first = tt - vh * 0.1, last = tt + h - vh * 0.92;
-                const n = last - first > 24 ? Math.ceil((last - first) / (vh * 0.7)) : 0;
-                for (let k = 0; k <= n; k++) out.push(n ? first + ((last - first) * k) / n : first);
-              } else {
-                // Centred, but never so high that the scene before shows above it.
-                out.push(Math.max(zt, tt + h / 2 - vh / 2));
-              }
-            }
-          }
+          const t = pageTop(z.el), h = z.el.offsetHeight;
+          for (const p of z.rests) out.push(t + p * (h - vh));
         }
         if (close) out.push(pageTop(close));
         rests = [...new Set(out.map((v) => Math.max(0, Math.round(v))))].sort((a, b) => a - b);
@@ -289,14 +308,18 @@
       ScrollTrigger.addEventListener("refresh", measure);
       measure();
 
+      const easeLong = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
       const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
       const glideTo = (to) => {
         const dist = Math.abs(to - lenis.scroll);
         target = to;
         if (dist < 2) { target = null; return; }
         snapping = true;
-        const duration = Math.min(1.7, Math.max(0.75, (dist / window.innerHeight) * 0.7));
-        lenis.scrollTo(to, { duration, easing: ease, force: true, onComplete: () => { snapping = false; target = null; } });
+        // A bay is a second or so of walking. Going in through the window is longer and more even, so
+        // there's time to see the sign fold and the street go by.
+        const far = dist > window.innerHeight * 1.5;
+        const duration = far ? 3 : 0.35 + (dist / window.innerHeight) * 1.05;
+        lenis.scrollTo(to, { duration, easing: far ? easeLong : ease, force: true, onComplete: () => { snapping = false; target = null; } });
       };
       // The next beat from here in a direction, counting from where a glide is already heading.
       const step = (d) => {
@@ -310,31 +333,40 @@
         return y <= freeFrom + 2;
       };
 
-      const g = { last: 0, started: 0, abs: 0, dir: 0, touchAcc: 0, touchFired: false };
+      const g = { last: 0, started: 0, abs: 0, dir: 0, held: false, touchAcc: 0, touchFired: false, fromFree: false };
       guard = ({ deltaY, event }) => {
         if (!rests.length || !deltaY && !event.type.startsWith("touch")) return true;
         const type = event.type;
         if (type === "wheel") {
           const d = Math.sign(deltaY);
-          if (!paced(d)) return true;
-          event.preventDefault();
           // Time gestures by when the wheel moved, not when this ran: while the page is busy, one flick's
           // events arrive in clumps, and the gaps between clumps would pass for new gestures.
           const now = event.timeStamp || performance.now(), abs = Math.abs(deltaY);
           const fresh = now - g.last > QUIET || d !== g.dir || (abs > 24 && abs > g.abs * 2.2 && now - g.started > 380);
           g.last = now; g.abs = abs;
+          // A gesture belongs to the story or to the free part below it from start to finish, so the
+          // tail of the flick that arrives at the close can't carry on down into the footer.
+          if (fresh) { g.started = now; g.dir = d; g.held = paced(d); }
+          // Coming back up from the footer, it stops at the close; the next one carries on into the story.
+          if (!g.held && d < 0 && lenis.targetScroll + deltaY <= freeFrom) {
+            g.held = true;
+            event.preventDefault();
+            glideTo(freeFrom);
+            return false;
+          }
+          if (!g.held) return true;
+          event.preventDefault();
           if (fresh) {
-            g.started = now; g.dir = d;
             const to = step(d);
             if (to !== undefined) glideTo(to);
           }
           return false;
         }
-        if (type === "touchstart") { g.touchAcc = 0; g.touchFired = false; return true; }
+        if (type === "touchstart") { g.touchAcc = 0; g.touchFired = false; g.fromFree = lenis.scroll > freeFrom + 2; return true; }
         if (type === "touchmove") {
           g.touchAcc += deltaY;
           const d = Math.sign(g.touchAcc);
-          if (!paced(d || 1)) return true;
+          if (!g.touchFired && (g.fromFree || !paced(d || 1))) return true;
           if (event.cancelable) event.preventDefault();
           if (!g.touchFired && Math.abs(g.touchAcc) > SWIPE) {
             g.touchFired = true;
@@ -352,6 +384,8 @@
       // nearest beat once it stops.
       window.addEventListener("scroll", () => {
         if (snapping) return;
+        // A swipe up from the footer stops at the close too, momentum and all.
+        if (g.fromFree && lenis.scroll < freeFrom - 2) { g.fromFree = false; g.touchFired = true; glideTo(freeFrom); return; }
         clearTimeout(timer);
         timer = setTimeout(() => {
           const y = lenis.scroll;

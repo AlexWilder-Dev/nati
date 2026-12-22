@@ -1,6 +1,6 @@
 // After each deploy: walk the story on a phone and a desktop, rest point by rest point,
-// then the menu and the shop (add, choose a time, pay, finish a demo order). Fails if a beat
-// shows no words, a script errors, or a file on the site 404s.
+// then the menu and the shop (add, choose a time, pay, finish a demo order). Fails if a stop
+// shows no new words, a script errors, or a file on the site 404s.
 // Usage: node scripts/check-live.mjs https://alexwilder-dev.github.io/nati/
 // Locally, point it at any Chromium: CHROMIUM_PATH=/path/to/chrome node scripts/check-live.mjs URL
 import { chromium } from 'playwright'
@@ -33,16 +33,19 @@ for (const phone of [true, false]) {
   const zones = await page.evaluate(() => (window.__rests ? window.__rests() : null))
   if (!zones) failures.push(`${label}: the story's pacing didn't start`)
   const rests = (zones || []).flatMap((z) => z.rests)
+  let before = ''
   for (const [i, y] of rests.entries()) {
     await page.evaluate((y) => window.__lenis.scrollTo(y, { immediate: true, force: true }), y)
     await page.waitForTimeout(1300)
     const words = await page.evaluate(() => {
-      const vis = (el) => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.visibility !== 'hidden' && Number(s.opacity) > 0.5 && r.bottom > 0 && r.top < innerHeight && r.width > 0 }
+      const vis = (el) => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.visibility !== 'hidden' && Number(s.opacity) > 0.5 && r.bottom > 0 && r.top < innerHeight && r.width > 0 && r.left > -1 && r.left < innerWidth - 40 }
       return [...document.querySelectorAll('main h1, main h2, main blockquote p, main h3')].filter(vis).map((el) => el.textContent.trim()).filter(Boolean)
     })
-    const ok = words.length > 0
+    // The walk moves sideways, so each stop must show something new, not just something.
+    const ok = words.length > 0 && words.join() !== before
+    before = words.join()
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} rest ${i} @${y}: ${words.slice(0, 2).join(' | ') || '(nothing)'}`)
-    if (!ok) failures.push(`${label}: rest ${i} at ${y}px shows no words`)
+    if (!ok) failures.push(`${label}: rest ${i} at ${y}px shows no new words`)
   }
 
   // The menu.

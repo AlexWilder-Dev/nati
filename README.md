@@ -11,39 +11,39 @@ Live: https://alexwilder-dev.github.io/nati/ · Shop on a real Shopify catalogue
 
 ## The story
 
-The home page is one story, told as you scroll. Each scene holds the screen while the camera moves over one
-of Nati’s own photographs and its words come in. Pomegranate seeds, from the logo on the fascia, drift
-through it all.
+The home page is one story, told as you scroll, on the café’s own painted walls. Everything on them is cut out of
+Nati’s photographs: Nati, the fruit crates, the lunch boxes, the juice, the blackboard, the pink chairs.
+Pomegranate seeds, from the logo on the fascia, drift through it all.
 
-1. **Come in.** The corner of Fulham High Street, with the raspberry sign and the pink chairs. The camera goes
-   in through the “Nati’s” lettering on the window and comes out inside, where the same lettering reads
-   backwards on the glass. Then what Nati’s is, and the hours.
-2. **This is Nati.** From the chalkboard across to Nati: 1986, Claridge’s and the Royal Garden, Ottoemezzo and
-   Portobello; then his own words, the gluten intolerance, and Fulham High Street in 2016.
-3. **The food he loved, reinvented.** On paper: brunch all day, then the lunch boxes.
-4. **The juice bar.** All eight juices, then the protein shakes and the studios next door.
-5. **Italian coffee.** Prices and milks, then the ginseng in Nati’s words and the lattes from the board.
-6. **The room.** Books, sofas and the record sleeves, then what you can take home.
-7. **See you on Fulham High Street.** Order ahead, a live “open now” line, opening hours and how to find us.
+1. **The sign.** The screen is his raspberry sign, NATI’S the full width of it, with Nati standing behind his
+   crates. On the first scroll the sign folds down onto the real fascia in the photograph of the shop, the name
+   shrinks onto the lettering on the window, and the camera goes in through the glass.
+2. **Come in.** Inside, looking back at the same lettering reversed. What Nati’s is, and the hours.
+3. **The walk.** One long wall sliding past, a bay to each stop: Nati (teal), brunch (blush), lunch boxes
+   (raspberry), pressed juices (paper), protein shakes (blackboard), Italian coffee (latte), then the room itself.
+4. **Take a bit home.** His two white shelves, with what’s for sale on them.
+5. **2 Fulham High Street.** The pink chairs on the pavement, order ahead, a live “open now” line; then opening
+   hours and how to find us.
 
-**Pacing.** The story is a row of rest points, one per beat (`rests` in `assets/js/story.js`, plus the food
-chapter’s heading and cards, and the start of the close). When the scroll comes to rest it settles on the next
-one in the direction of travel. One wheel or trackpad gesture moves at most one beat, however hard; a long,
-continuous push carries on. A nudge under 8% of the screen springs back. Touch scrolls natively and settles
-when momentum ends; the arrow keys, Page Up/Down and space step one beat at a time. Below the close, scrolling
-is free. Tune with `COMMIT` and `IDLE` in the pacing block.
+**Pacing.** Eleven stops. One wheel, trackpad or touch gesture moves exactly one stop, however hard, and the
+scroll never rests between two. The arrow keys, Page Up/Down and space do the same, and tabbing to a link walks to
+its bay. A flick that lands on the last stop ends there; the next one scrolls the footer freely. It’s the pacing block in
+`assets/js/story.js` (`QUIET` separates one gesture from the next; the glide’s length is set in `glideTo`).
 
-**The camera.** Each photograph sits in a frame sized to cover the screen. A camera position is a point in the
-photo (as fractions of its width and height), a zoom, and where on screen that point should sit, with separate
-values for phones, where the words sit lower. Positions are clamped so a photo never shows an edge.
+**The walk.** `.s-walk` is pinned while its `.track` moves sideways. Each `.bay` is a screen wide. Anything in it
+with `data-depth` passes faster (positive, nearer to you) or slower (negative) than the wall, and `data-turn`
+gives it a tilt.
 
-Without JavaScript, or with reduced motion switched on, every scene shows its finished state and all the
-words are in the HTML.
+**The sign.** `FASCIA` and `GLASS` in `story.js` are where the fascia’s corners and the window lettering sit in
+`front-1200`. Change that photo and those need measuring again.
+
+Without JavaScript, or with reduced motion switched on, the bays stack down the page and all the words are in
+the HTML.
 
 | URL | File | |
 | --- | --- | --- |
 | `/` | `index.html` | The story, ending in opening hours and directions (`#visit`) |
-| `/menu/` | `menu/index.html` | The whole menu, set like a printed card |
+| `/menu/` | `menu/index.html` | The whole menu, on his blackboard |
 | `/shop/` | `shop/index.html` | Order ahead and pay; take a bit home |
 
 ## The shop
@@ -85,9 +85,11 @@ cards are only entered on Shopify’s checkout.
 - **Shopify connected:** a product’s photo is its Shopify image.
 - **Not connected:** drop a photo into `assets/img/shop/` and point that product’s `image` at it in
   `catalogue.js`.
-- **No photo yet:** the product shows a label in the café’s colours. Only the tomato sauce does now.
-- **Packshots:** packaged goods (panettone, Guglielmo beans, the biscuits) show the maker’s cut-out, set on
-  paper with `fit: "contain"`. In Shopify every image is treated as a packshot unless the product is tagged
+- **Cut-outs:** a picture with a transparent background can stand on a painted wall: give the product’s `image` a
+  `wall` (`rasp`, `teal`, `blush`, `tan`, `paper`) with a `size`, `x`, `y` and `turn`. Signature pieces take the
+  wall right across the card.
+- **No photo yet:** the product shows a label on its wall. Only the tomato sauce does now.
+- **Packshots:** in Shopify every image is treated as a packshot, shown whole on paper, unless the product is tagged
   `photo`, which makes it fill its frame instead.
 - **Where the images came from:**
   - Coffee, juice, latte and shelf: the café’s own photos (2023).
@@ -114,19 +116,21 @@ probably out of date). The lattes and iced latte are from the blackboard in the 
 
 ## Photos
 
-The story uses four photographs from the council’s November 2023 feature on Nati, four from the café’s NeoTaste
-and KnowFulham listings, the café’s own 2016 lunch-box photo, and one wide view of the room today
-(`lounge-2048`), taken by a customer for Tripadvisor. That one is used twice, framed differently: the studio
-door and fruit crate behind the shakes, and the wall of record sleeves. A passer-by in its doorway has been
-painted out. `front-haze.webp` is the shopfront out of focus; it sits behind the name on the opening and clears
-on the first scroll. The shop adds the café’s 2016 photos and makers’ packshots (above).
-None is licensed to us. Ask Nati (or the council) before this goes anywhere public, or
-swap in his own. A new shoot would slot straight into the same scenes. The originals and where each came from
-are in `research/photos/` (`SOURCES.md`).
+Everything comes from photographs of the café: the council’s November 2023 feature on Nati, the café’s NeoTaste
+and KnowFulham listings, its own 2016 photos (the lunch boxes and the fruit crates), and one wide view of the room
+today (`lounge-2048`), taken by a customer for Tripadvisor. A passer-by in its doorway has been painted out.
+Packets are the makers’ own packshots.
+
+The cut-outs in `assets/img/cut/` are those same photographs with the background removed. Small ones of objects were enlarged with
+an upscaler, as was the photo behind “Come in.”; the rim of the brunch plate, cropped in the original, was
+continued; and the crates were tidied where the counter showed through. Nati’s face is untouched.
+
+None is licensed to us. Ask Nati (or the council) before this goes anywhere public, or swap in his own. The
+originals and where each came from are in `research/photos/` (`SOURCES.md`).
 
 ## Easter egg
 
-Tap the big NATI’S on the opening five times within a second. Lily the pomsky pops up from the bottom of the
+Tap the big NATI’S on the opening five times within a second. The photograph of Nati steps out and Lily the pomsky pops up from the bottom of the
 screen and says woof, then Nati rises beside her, in his chef’s jacket, and hands her a chicken drumstick. Two bites, a happy face and
 a heart, and after about five seconds they both go back down. Same Lily, taps and timing as on the other sites.
 It’s all in `assets/js/lily.js`. With reduced motion, the moment simply appears for five seconds.
@@ -136,9 +140,8 @@ It’s all in `assets/js/lily.js`. With reduced motion, the moment simply appear
 - **Opening hours:** the `HOURS` table at the top of `assets/js/common.js` (it drives the live status and the
   shop’s collection times), the hours tables in all three pages, and the `openingHoursSpecification` in
   `index.html`. Change them together.
-- **Story text:** ordinary HTML in `index.html`, one `<section class="scene">` per chapter. Rests, beats and
-  camera moves live in `assets/js/story.js`, one block per scene; positions run from 0 (scene start) to 1 (scene
-  end).
+- **Story text:** ordinary HTML in `index.html`, one `<article class="bay">` per stop on the walk. Its
+  wall is the class next to it (`teal`, `blush`, `rasp`, `paper`, `chalk`, `tan`, `photo`).
 - **Menu:** `menu/index.html`. **Shop:** in Shopify once connected; until then `assets/js/catalogue.js`.
 
 ## Check it
@@ -149,8 +152,8 @@ python3 tools/check_site.py      # every local link and image exists, alt text, 
 npm ci && node scripts/check-live.mjs http://localhost:8000/
 ```
 
-`check-live.mjs` walks the story rest point by rest point on a phone and a desktop, checks that every beat shows
-its words, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
+`check-live.mjs` walks the story rest point by rest point on a phone and a desktop, checks that every stop shows
+something new, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
 
 ## Deploy
 

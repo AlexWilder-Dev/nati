@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Order ahead | Nati’s Whole Foods, Fulham</title>
 <meta name="description" content="Order coffee, pressed juices, protein shakes and lunch boxes ahead, or take home Nati’s tomato sauce, Italian coffee and panettone. Pay online and collect at 2 Fulham High Street.">
-<meta name="theme-color" content="#f2ece3">
+<meta name="theme-color" content="#b5455a">
 <link rel="canonical" href="https://alexwilder-dev.github.io/nati/shop/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nati’s Whole Foods">
@@ -36,29 +36,23 @@
 </header>
 <main id="main">
   <header class="page-head shop-head">
-    <p class="kicker it">Il negozio</p>
-    <h1>The shop. <em>Pay now, collect at the counter.</em></h1>
-    <p class="intro">Order your coffee, juice or shake ahead and it’s made for the time you choose: ready when your class next door ends. Or take a bit of Nati’s home.</p>
+    <div class="head-in">
+      <h1>Shop</h1>
+      <p class="under">Pay now, collect at the counter. Coffee, juices, shakes and lunch are made for the time you choose.</p>
+      <p class="earliest" data-earliest hidden></p>
+      <div class="cut shop-juice"><img src="../assets/img/cut/juice.webp" width="860" height="1743" alt="" fetchpriority="high"></div>
+      <div class="cut shop-box"><img src="../assets/img/cut/prawn.webp" width="700" height="995" alt=""></div>
+      <div class="cut shop-panettone"><img src="../assets/img/cut/panettone.webp" width="800" height="588" alt=""></div>
+      <div class="cut shop-beans"><img src="../assets/img/cut/guglielmo.webp" width="337" height="774" alt=""></div>
+    </div>
   </header>
-
-  <nav class="doors" aria-label="Shop sections">
-    <a class="door" href="#counter">
-      <picture><source type="image/webp" srcset="../assets/img/juice-765.webp"><img src="../assets/img/juice-765.jpg" width="765" height="1020" alt="" style="object-position:50% 70%"></picture>
-      <span class="door-text"><span class="kicker">Order ahead</span><span class="door-title">Coffee, juices, shakes &amp; lunch boxes</span><span class="door-line">Made for the time you choose.</span></span>
-    </a>
-    <a class="door" href="#shelf">
-      <picture><source type="image/webp" srcset="../assets/img/shop/shelf.webp"><img src="../assets/img/shop/shelf.jpg" width="400" height="620" alt="" style="object-position:50% 30%"></picture>
-      <span class="door-text"><span class="kicker">From the shelf</span><span class="door-title">Nati’s sauce, Italian coffee &amp; panettone</span><span class="door-line">Bagged and waiting by the till.</span></span>
-    </a>
-  </nav>
 
   <nav class="filters" aria-label="Show in the shop" data-filters></nav>
 
   <section class="shop-section" id="counter" aria-labelledby="counter-title">
     <header class="shop-section-head">
-      <p class="kicker it">Da portar via</p>
       <h2 id="counter-title">Order ahead</h2>
-      <p>Paid now, made fresh for when you arrive.</p>
+      <p>Made fresh for when you arrive.</p>
     </header>
     <div class="sig-list" data-sig></div>
     <div class="shop-grid" data-grid></div>
@@ -66,9 +60,8 @@
 
   <section class="shop-section" id="shelf" aria-labelledby="shelf-title">
     <header class="shop-section-head">
-      <p class="kicker it">Per casa</p>
       <h2 id="shelf-title">From the shelf</h2>
-      <p>Paid now, collected whenever suits you.</p>
+      <p>Bagged and waiting by the till.</p>
     </header>
     <div class="sig-list" data-sig></div>
     <div class="shop-grid cards" data-grid></div>
@@ -117,7 +110,6 @@
 
 <section class="s-close compact" id="visit" aria-labelledby="close-title">
   <div class="wrap">
-    <p class="kicker it">Ci vediamo</p>
     <h2 class="say lead" id="close-title">2 Fulham High Street.</h2>
     <p class="status" data-status><i></i><span data-status-text>Open seven days a week.</span></p>
     <div class="info">

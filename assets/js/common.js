@@ -36,7 +36,7 @@
       root.classList.add("in");
       setTimeout(() => root.classList.remove("arrive", "in"), 3200);
     };
-    const hero = document.querySelector(".s-open .out img");
+    const hero = document.querySelector(".hero-nati img, .page-head .cut img");
     if (hero && !hero.complete) {
       hero.addEventListener("load", () => requestAnimationFrame(start), { once: true });
       hero.addEventListener("error", start, { once: true });
@@ -70,12 +70,34 @@
   barHeight();
   window.addEventListener("resize", barHeight);
 
+  // On a phone each bay's words sit on a counter with the photograph standing on top of it, so the
+  // photograph needs to know how tall the words came out.
+  const bays = document.querySelectorAll(".bay");
+  const floors = () => { for (const b of bays) b.style.setProperty("--floor", `${b.querySelector(".words").offsetHeight}px`); };
+  if (bays.length) { floors(); window.addEventListener("resize", floors); window.addEventListener("load", floors); if (document.fonts) document.fonts.ready.then(floors); }
+
   // Inner pages: the top bar takes a backing once you scroll.
   if (document.body.classList.contains("inner")) {
     const top = document.querySelector(".top");
     const onScroll = () => top && top.classList.toggle("scrolled", window.scrollY > 40);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+  }
+
+  // The menu's tabs, on a phone: mark the section being read, and keep its tab in view.
+  const menuTabs = document.querySelector(".tabs");
+  if (menuTabs && "IntersectionObserver" in window) {
+    const links = [...menuTabs.querySelectorAll("a")];
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        for (const a of links) {
+          const on = a.hash === `#${e.target.id}`;
+          if (on) { a.setAttribute("aria-current", "true"); menuTabs.scrollTo({ left: a.offsetLeft - (menuTabs.clientWidth - a.offsetWidth) / 2, behavior: "smooth" }); } else a.removeAttribute("aria-current");
+        }
+      }
+    }, { rootMargin: "-32% 0px -62% 0px" });
+    for (const a of links) { const sec = document.querySelector(a.hash); if (sec) seen.observe(sec); }
   }
 
   // ---------- Pomegranate seeds ----------
@@ -85,7 +107,8 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (canvas && !reduce) {
     const ctx = canvas.getContext("2d");
-    const COLOURS = ["#b5455a", "#c2364f", "#9e2b40", "#d77486"];
+    // ruby seeds on light walls; on the raspberry, teal and black ones they need paler company
+    const COLOURS = { light: ["#b5455a", "#c2364f", "#9e2b40", "#d77486"], dark: ["#7c1730", "#f0b9c4", "#6b1128", "#e59aa8"] };
     let W = 0, H = 0, dpr = 1, seeds = [], boost = 0, lastY = window.scrollY, running = true;
     const make = (anywhere) => ({
       x: Math.random() * W,
@@ -96,7 +119,7 @@
       a: Math.random() * Math.PI,
       va: -0.01 + Math.random() * 0.02,
       sway: Math.random() * Math.PI * 2,
-      c: COLOURS[Math.floor(Math.random() * COLOURS.length)],
+      c: Math.floor(Math.random() * 4),
       o: 0.45 + Math.random() * 0.4,
     });
     const resize = () => {
@@ -121,6 +144,7 @@
       t += 1;
       boost *= 0.94;
       ctx.clearRect(0, 0, W, H);
+      const tones = COLOURS[root.dataset.ground] || COLOURS.light;
       for (const s of seeds) {
         s.sway += 0.012;
         s.x += s.vx + Math.sin(s.sway) * 0.25 - boost * 0.05;
@@ -136,7 +160,7 @@
         ctx.moveTo(0, -s.r * 1.35);
         ctx.bezierCurveTo(s.r, -s.r * 0.6, s.r * 0.95, s.r * 0.9, 0, s.r * 1.1);
         ctx.bezierCurveTo(-s.r * 0.95, s.r * 0.9, -s.r, -s.r * 0.6, 0, -s.r * 1.35);
-        ctx.fillStyle = s.c;
+        ctx.fillStyle = tones[s.c];
         ctx.fill();
         ctx.globalAlpha = s.o * 0.55;
         ctx.beginPath();
