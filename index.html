@@ -64,54 +64,52 @@
 
 <main id="main">
 
-  <!-- 1. The sign. Scroll and it folds down onto the shop's own fascia, the name lands on the
-       window, and the camera goes in through the glass. -->
-  <section class="scene pinned s-open" style="--len:400vh">
-    <div class="stage">
-      <div class="layer shot out">
-        <picture><source type="image/webp" srcset="assets/img/front-1200.webp"><img src="assets/img/front-1200.jpg" width="1200" height="799" alt="The corner shopfront at 2 Fulham High Street: raspberry signs reading Nati’s Whole Foods and Coffee, Pressed Juices, Protein Shakes, the Nati’s lettering on the window, and pink bistro chairs on the pavement"></picture>
-      </div>
-      <div class="layer shot in">
-        <picture><source type="image/webp" srcset="assets/img/room-1530.webp"><img src="assets/img/room-1530.jpg" width="1530" height="2040" alt="Inside, looking back at the window: the Nati lettering reversed on the glass, the purple love neon, teal and red walls, sofas, and a pressed carrot juice on a black table" loading="lazy"></picture>
-      </div>
-      <div class="layer shade"></div>
-      <div class="sign" aria-hidden="true"></div>
-      <h1 class="wordmark">Nati’s</h1>
-      <div class="cut hero-nati"><img src="assets/img/cut/nati.webp" width="1500" height="1045" alt="Nati in his black chef’s jacket, smiling, one hand on the coffee grinder" fetchpriority="high"></div>
-      <div class="cut hero-crates"><img src="assets/img/cut/crates.webp" width="1700" height="927" alt="Wooden crates of apples, oranges, bananas and a pomegranate from the café’s counter" fetchpriority="high"></div>
-      <div class="beat title">
-        <p class="kicker">Whole Foods · Fulham</p>
-        <p class="tagline">Coffee, pressed juices and protein shakes, by Putney Bridge.</p>
-        <span class="cue" aria-hidden="true">Scroll<i></i></span>
-      </div>
-      <div class="beat b1">
-        <h2 class="say">Come in.</h2>
-        <p class="note">A wholefoods café and juice bar on Fulham High Street since 2016. Brunch all day, lunch boxes, pressed juices, protein shakes and Italian coffee, with gluten-free bread and pasta always on.</p>
-        <ul class="facts">
-          <li>Mon–Fri 7:30am–7pm</li><li>Sat–Sun 8am–5pm</li><li>Putney Bridge, 4 min</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. One long walk past the counter, on the café's own wall colours. Each bay fills the screen
-       and holds one thing he makes; scrolling carries you along it and out into the lounge. -->
-  <section class="s-walk" id="food" style="--bays:7">
+  <!-- One long painted wall, a bay to a screen: scroll, swipe or press an arrow and you walk along it,
+       from Nati's sign to the pavement outside. story.js moves it; without it the bays stack. -->
+  <section class="s-walk" id="food" style="--bays:11">
     <div class="stage">
       <div class="track">
 
-        <article class="bay teal b-nati">
-          <div class="cut o-pour" data-depth="-0.04"><img src="assets/img/cut/pour.webp" width="1000" height="1349" alt="Nati laughing as he pours steamed milk from a steel jug" loading="lazy"></div>
+        <article class="bay rasp b-sign">
+          <h1 class="wordmark">Nati’s</h1>
+          <div class="title">
+            <p class="kicker">Whole Foods · Fulham</p>
+            <p class="tagline">Coffee, pressed juices and protein shakes, by Putney Bridge.</p>
+            <span class="cue" aria-hidden="true">Scroll<i></i></span>
+          </div>
+          <div class="cut hero-nati" data-depth="0.12"><img src="assets/img/cut/nati.webp" width="1500" height="1045" alt="Nati in his black chef’s jacket, smiling, one hand on the coffee grinder" fetchpriority="high"></div>
+          <div class="cut hero-crates" data-depth="0.3"><img src="assets/img/cut/crates.webp" width="1700" height="927" alt="Wooden crates of apples, oranges, bananas and a pomegranate from the café’s counter" fetchpriority="high"></div>
+        </article>
+
+        <article class="bay paper b-in">
+          <div class="art">
+            <div class="pic"><picture><source type="image/webp" srcset="assets/img/front-1200.webp"><img src="assets/img/front-1200.jpg" width="1200" height="799" alt="The corner shopfront at 2 Fulham High Street: raspberry signs reading Nati’s Whole Foods and Coffee, Pressed Juices, Protein Shakes, the Nati’s lettering on the window, and pink bistro chairs on the pavement"></picture></div>
+          </div>
+          <div class="words">
+            <h2 class="sign-type">Come in</h2>
+            <p class="note">A wholefoods café and juice bar on Fulham High Street since 2016. Brunch all day, lunch boxes, pressed juices, protein shakes and Italian coffee, with gluten-free bread and pasta always on.</p>
+            <ul class="facts">
+              <li>Mon–Fri 7:30am–7pm</li><li>Sat–Sun 8am–5pm</li><li>Putney Bridge, 4 min</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="bay teal rise b-nati">
+          <div class="art">
+            <div class="cut o-pour" data-depth="-0.04"><img src="assets/img/cut/pour.webp" width="1000" height="1349" alt="Nati laughing as he pours steamed milk from a steel jug" loading="lazy"></div>
+          </div>
           <div class="words">
             <p class="kicker">Natale Algieri</p>
-            <h2 class="say">This is Nati.</h2>
+            <h2 class="sign-type">This is Nati</h2>
             <p class="note">Italian-born, he came to London in 1986 and cooked for ten years in its grand hotels, Claridge’s and the Royal Garden among them. When he found he had a gluten intolerance, he set out to reinvent the Italian food he loved.</p>
             <blockquote><p>“When you believe in something, that energy connects to other people.”</p></blockquote>
           </div>
         </article>
 
-        <article class="bay blush b-brunch" id="brunch">
-          <div class="cut o-plate" data-depth="0.24" data-turn="5"><img src="assets/img/cut/plate.webp" width="1225" height="609" alt="Egg scrambled through quinoa and grains with peas, sweetcorn, carrot and broccoli, on a wide cream plate" loading="lazy"></div>
+        <article class="bay blush rise b-brunch" id="brunch">
+          <div class="art">
+            <div class="cut o-plate" data-depth="0.24" data-turn="5"><img src="assets/img/cut/plate.webp" width="1225" height="609" alt="Egg scrambled through quinoa and grains with peas, sweetcorn, carrot and broccoli, on a wide cream plate" loading="lazy"></div>
+          </div>
           <blockquote class="aside" data-depth="0.08"><p>“I wanted to try to reinvent the food I loved.”</p></blockquote>
           <div class="words">
             <h2 class="sign-type">Brunch</h2>
@@ -127,10 +125,12 @@
           </div>
         </article>
 
-        <article class="bay rasp b-lunch">
-          <div class="cut o-board" data-depth="0.05"><img src="assets/img/cut/board.webp" width="745" height="1354" alt="The chalkboard Nati puts out on the pavement: Healthy lunch box, £4, in a chalk heart" loading="lazy"></div>
-          <div class="cut o-avo" data-depth="0.1" data-turn="6"><img src="assets/img/cut/avo.webp" width="700" height="1034" alt="A lunch box of grains, lentils and carrot under avocado and pomegranate seeds" loading="lazy"></div>
-          <div class="cut o-prawn" data-depth="0.22" data-turn="-8"><img src="assets/img/cut/prawn.webp" width="700" height="995" alt="A lunch box of grains, lentils and broccoli under king prawns" loading="lazy"></div>
+        <article class="bay rasp b-lunch" id="lunch">
+          <div class="art">
+            <div class="cut o-board" data-depth="0.05"><img src="assets/img/cut/board.webp" width="745" height="1354" alt="The chalkboard Nati puts out on the pavement: Healthy lunch box, £4, in a chalk heart" loading="lazy"></div>
+            <div class="cut o-avo" data-depth="0.1" data-turn="6"><img src="assets/img/cut/avo.webp" width="700" height="1034" alt="A lunch box of grains, lentils and carrot under avocado and pomegranate seeds" loading="lazy"></div>
+            <div class="cut o-prawn" data-depth="0.22" data-turn="-8"><img src="assets/img/cut/prawn.webp" width="700" height="995" alt="A lunch box of grains, lentils and broccoli under king prawns" loading="lazy"></div>
+          </div>
           <div class="words">
             <h2 class="sign-type">Lunch boxes</h2>
             <p class="under">Bulgur, lentils and amaranth, topped how you like.</p>
@@ -145,8 +145,10 @@
           </div>
         </article>
 
-        <article class="bay paper b-juice">
-          <div class="cut o-juice" data-depth="0.2" data-turn="7"><img src="assets/img/cut/juice.webp" width="860" height="1743" alt="A pressed carrot juice in a domed cup with a paper straw" loading="lazy"></div>
+        <article class="bay paper b-juice" id="juices">
+          <div class="art">
+            <div class="cut o-juice" data-depth="0.2" data-turn="7"><img src="assets/img/cut/juice.webp" width="860" height="1743" alt="A pressed carrot juice in a domed cup with a paper straw" loading="lazy"></div>
+          </div>
           <div class="words">
             <h2 class="sign-type">Pressed juices</h2>
             <p class="under">From the fruit and veg on the counter, pressed when you order. All&nbsp;4.00.</p>
@@ -163,10 +165,10 @@
           </div>
         </article>
 
-        <article class="bay chalk b-shakes">
+        <article class="bay chalk b-shakes" id="shakes">
           <div class="words">
             <h2 class="sign-type">Protein shakes</h2>
-            <p class="under">Seven, all 4.50, with Motion Nutrition’s organic proteins.</p>
+            <p class="under">Seven, all 4.50<span class="more">, with Motion Nutrition’s organic proteins</span>.</p>
             <div class="shakes">
               <ul class="list rows">
                 <li><b>Banana &amp; peanut butter</b><span>Raw cacao powder, almond milk</span></li>
@@ -185,8 +187,10 @@
           </div>
         </article>
 
-        <article class="bay tan b-coffee">
-          <div class="cut o-tray" data-depth="0.09" data-turn="-5"><img src="assets/img/cut/tray.webp" width="1500" height="842" alt="A latte with a heart in the foam, beside a jar of brown sugar on a bamboo tray" loading="lazy"></div>
+        <article class="bay tan b-coffee" id="coffee">
+          <div class="art">
+            <div class="cut o-tray" data-depth="0.09" data-turn="-5"><img src="assets/img/cut/tray.webp" width="1500" height="842" alt="A latte with a heart in the foam, beside a jar of brown sugar on a bamboo tray" loading="lazy"></div>
+          </div>
           <blockquote class="aside" data-depth="0.08"><p>“The ginseng root is believed to be a natural energiser.”</p></blockquote>
           <div class="words">
             <h2 class="sign-type">Italian coffee</h2>
@@ -203,14 +207,49 @@
           </div>
         </article>
 
-        <article class="bay photo b-room">
-          <div class="layer shot wall">
-            <picture><source type="image/webp" srcset="assets/img/lounge-1200.webp 1200w, assets/img/lounge-2048.webp 2048w" sizes="(max-width: 860px) 150vh, 160vw"><img src="assets/img/lounge-2048.jpg" srcset="assets/img/lounge-1200.jpg 1200w, assets/img/lounge-2048.jpg 2048w" sizes="(max-width: 860px) 150vh, 160vw" width="2048" height="1536" alt="The lounge: a wall of framed record sleeves, among them The Dark Side of the Moon signed “To Nati, love”, above stacks of books, a guitar and a rust-orange sofa" loading="lazy"></picture>
+        <article class="bay teal b-room">
+          <div class="art">
+            <div class="pic"><picture><source type="image/webp" srcset="assets/img/lounge-1200.webp 1200w, assets/img/lounge-2048.webp 2048w" sizes="(max-aspect-ratio: 1/1) 110vw, 90vw"><img src="assets/img/lounge-2048.jpg" srcset="assets/img/lounge-1200.jpg 1200w, assets/img/lounge-2048.jpg 2048w" sizes="(max-aspect-ratio: 1/1) 110vw, 90vw" width="2048" height="1536" alt="The lounge: a wall of framed record sleeves, among them The Dark Side of the Moon signed “To Nati, love”, above stacks of books, a guitar and a rust-orange sofa" loading="lazy"></picture></div>
           </div>
-          <div class="layer scrim-left"></div>
           <div class="words">
-            <h2 class="say">Pull up a chair.</h2>
+            <h2 class="sign-type">Pull up a chair</h2>
             <p class="note">Comfy sofas, stacks of books, a guitar in the corner, and 12-inch sleeves from Nati’s favourite records on the walls. Look for <em>The Dark Side of the Moon</em>, signed “To Nati, love”.</p>
+          </div>
+        </article>
+
+        <article class="bay blush rise b-home">
+          <div class="art">
+            <div class="shelves">
+                <div class="shelf">
+                  <img src="assets/img/cut/guglielmo.webp" width="337" height="774" alt="A bag of Caffè Guglielmo Bar 5 Stelle coffee beans" loading="lazy" style="--h:100%">
+                  <img src="assets/img/cut/gocciole.webp" width="428" height="620" alt="A bag of Pavesi Gocciole Chocolate biscuits" loading="lazy" style="--h:78%">
+                  <img src="assets/img/cut/cuordimela.webp" width="342" height="619" alt="A bag of Mulino Bianco Cuor di Mela biscuits" loading="lazy" style="--h:72%">
+                </div>
+                <div class="shelf">
+                  <img src="assets/img/cut/panettone.webp" width="800" height="588" alt="A boxed Tre Marie Il Panettone Milanese" loading="lazy" style="--h:96%">
+                  <img src="assets/img/cut/fette.webp" width="518" height="618" alt="A pack of Mulino Bianco Fette Integrali rusks" loading="lazy" style="--h:72%">
+                </div>
+              </div>
+          </div>
+          <div class="words">
+            <h2 class="sign-type">Take a bit home</h2>
+            <p class="note">Nati’s own tomato pasta sauce, made to his late grandmother’s recipe. And from the shelf by the window: Guglielmo coffee from Calabria, Italian biscuits, and Tre Marie panettone for Christmas.</p>
+            <a class="pill solid" href="shop/#shelf">The shop</a>
+          </div>
+        </article>
+
+        <article class="bay rasp rise b-visit" id="visit">
+          <div class="art">
+            <div class="cut o-chairs" data-depth="0.22"><img src="assets/img/cut/chairs.webp" width="997" height="959" alt="The pink bistro table and chairs outside the café" loading="lazy"></div>
+          </div>
+          <div class="words">
+            <h2 class="sign-type" id="close-title">2 Fulham High Street</h2>
+            <p class="under">A few minutes from Putney Bridge. Take a pink chair, or order ahead and it’ll be waiting at the counter.</p>
+            <p class="status" data-status><i></i><span data-status-text>Open seven days a week.</span></p>
+            <div class="actions">
+              <a class="pill cream" href="shop/">Order ahead</a>
+              <a class="pill" href="tel:+442078712777">Call 020 7871 2777</a>
+            </div>
           </div>
         </article>
 
@@ -218,40 +257,8 @@
     </div>
   </section>
 
-  <!-- 3. The shelf by the window -->
-  <section class="s-home" aria-labelledby="home-title">
-    <div class="shelf-words">
-      <h2 class="say" id="home-title">Take a bit home.</h2>
-      <p class="note">Nati’s own tomato pasta sauce, made to his late grandmother’s recipe. And from the shelf by the window: Guglielmo coffee from Calabria, Italian biscuits, and Tre Marie panettone for Christmas.</p>
-      <a class="pill solid" href="shop/#shelf">The shop</a>
-    </div>
-    <div class="shelves">
-      <div class="shelf">
-        <img src="assets/img/cut/guglielmo.webp" width="337" height="774" alt="A bag of Caffè Guglielmo Bar 5 Stelle coffee beans" loading="lazy" style="--h:100%">
-        <img src="assets/img/cut/gocciole.webp" width="428" height="620" alt="A bag of Pavesi Gocciole Chocolate biscuits" loading="lazy" style="--h:78%">
-        <img src="assets/img/cut/cuordimela.webp" width="342" height="619" alt="A bag of Mulino Bianco Cuor di Mela biscuits" loading="lazy" style="--h:72%">
-      </div>
-      <div class="shelf">
-        <img src="assets/img/cut/panettone.webp" width="800" height="588" alt="A boxed Tre Marie Il Panettone Milanese" loading="lazy" style="--h:96%">
-        <img src="assets/img/cut/fette.webp" width="518" height="618" alt="A pack of Mulino Bianco Fette Integrali rusks" loading="lazy" style="--h:72%">
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. Visit -->
-  <section class="s-close" id="visit" aria-labelledby="close-title">
-    <div class="pavement">
-      <div class="wrap">
-        <h2 class="sign-type" id="close-title">2 Fulham High Street</h2>
-        <p class="under">A few minutes from Putney Bridge. Take a pink chair, or order ahead and it’ll be waiting at the counter.</p>
-        <p class="status" data-status><i></i><span data-status-text>Open seven days a week.</span></p>
-        <div class="actions">
-          <a class="pill cream" href="shop/">Order ahead</a>
-          <a class="pill" href="tel:+442078712777">Call 020 7871 2777</a>
-        </div>
-      </div>
-      <div class="cut o-chairs"><img src="assets/img/cut/chairs.webp" width="997" height="959" alt="The pink bistro table and chairs outside the café" loading="lazy"></div>
-    </div>
+  <!-- Then the page carries on down: hours, and how to find it. -->
+  <section class="s-close" aria-label="Opening hours and directions">
     <div class="wrap">
       <div class="info">
         <div id="hours">
@@ -300,8 +307,6 @@
 </main>
 
 <script src="assets/vendor/gsap.min.js" defer></script>
-<script src="assets/vendor/ScrollTrigger.min.js" defer></script>
-<script src="assets/vendor/lenis.min.js" defer></script>
 <script src="assets/js/common.js" defer></script>
 <script src="assets/js/story.js" defer></script>
 <script src="assets/js/lily.js" defer></script>

@@ -4,41 +4,46 @@ A new website for **Nati’s Whole Foods**, chef Natale “Nati” Algieri’s w
 2 Fulham High Street, London SW6 3LQ. It was made to show Nati and is not the café’s official site. Their own
 site, natiswholefoods.co.uk, is currently offline.
 
-Plain static HTML and CSS, with GSAP + ScrollTrigger (scroll-linked animation) and Lenis (smooth scrolling)
-in `assets/vendor/`. No build step and no framework.
+Plain static HTML, CSS and JavaScript. No build step, no framework and no scrolling library; GSAP (in
+`assets/vendor/`) is there for the easter egg.
 
 Live: https://alexwilder-dev.github.io/nati/ · Shop on a real Shopify catalogue: https://alexwilder-dev.github.io/nati/shop/?store=mock
 
 ## The story
 
-The home page is one story, told as you scroll, on the café’s own painted walls. Everything on them is cut out of
-Nati’s photographs: Nati, the fruit crates, the lunch boxes, the juice, the blackboard, the pink chairs.
-Pomegranate seeds, from the logo on the fascia, drift through it all.
+The home page is one long painted wall that you walk along: the café’s own colours, a bay to a screen, all in one
+direction. Everything on it is cut out of Nati’s photographs or is one of them hung at full strength. Pomegranate
+seeds, from the logo on the fascia, drift through it all.
 
-1. **The sign.** The screen is his raspberry sign, NATI’S the full width of it, with Nati standing behind his
-   crates. On the first scroll the sign folds down onto the real fascia in the photograph of the shop, the name
-   shrinks onto the lettering on the window, and the camera goes in through the glass.
-2. **Come in.** Inside, looking back at the same lettering reversed. What Nati’s is, and the hours.
-3. **The walk.** One long wall sliding past, a bay to each stop: Nati (teal), brunch (blush), lunch boxes
-   (raspberry), pressed juices (paper), protein shakes (blackboard), Italian coffee (latte), then the room itself.
-4. **Take a bit home.** His two white shelves, with what’s for sale on them.
-5. **2 Fulham High Street.** The pink chairs on the pavement, order ahead, a live “open now” line; then opening
-   hours and how to find us.
+| Stop | Wall | |
+| --- | --- | --- |
+| 1 | Raspberry | The sign: NATI’S the full width of it, Nati behind his crates |
+| 2 | Paper | Come in: the shopfront, what Nati’s is, the hours |
+| 3 | Teal | This is Nati |
+| 4–8 | Blush, raspberry, paper, blackboard, latte | Brunch, lunch boxes, pressed juices, protein shakes, Italian coffee |
+| 9 | Teal | Pull up a chair: the room |
+| 10 | Blush | Take a bit home: his two white shelves |
+| 11 | Raspberry | 2 Fulham High Street: the pink chairs, order ahead, a live “open now” line |
 
-**Pacing.** Eleven stops. One wheel, trackpad or touch gesture moves exactly one stop, however hard, and the
-scroll never rests between two. The arrow keys, Page Up/Down and space do the same, and tabbing to a link walks to
-its bay. A flick that lands on the last stop ends there; the next one scrolls the footer freely. It’s the pacing block in
-`assets/js/story.js` (`QUIET` separates one gesture from the next; the glide’s length is set in `glideTo`).
+After the last stop the page scrolls on normally into opening hours, directions and the footer.
 
-**The walk.** `.s-walk` is pinned while its `.track` moves sideways. Each `.bay` is a screen wide. Anything in it
-with `data-depth` passes faster (positive, nearer to you) or slower (negative) than the wall, and `data-turn`
-gives it a tilt.
+**One system on every page.** The raspberry bar along the top is the fascia, and it is the same on the home, menu and
+shop pages. Names are in the sign’s wide capitals (`.sign-type`), with an italic serif under them (`.under`). Words
+sit on a wall, never on a photograph.
 
-**The sign.** `FASCIA` and `GLASS` in `story.js` are where the fascia’s corners and the window lettering sit in
-`front-1200`. Change that photo and those need measuring again.
+**Moving.** One wheel, trackpad or finger gesture walks exactly one stop, however hard, up-and-down or sideways. All
+four arrow keys, Page Up/Down and space do the same; held down, they keep walking. Home and End go to either end, and
+tabbing to a link walks to its bay. It never rests between two stops. It’s all in `assets/js/story.js`: the page’s own
+scroll position is the place on the wall, and one spring does all the moving, so a new press bends the walk instead of
+restarting it.
 
-Without JavaScript, or with reduced motion switched on, the bays stack down the page and all the words are in
-the HTML.
+**Layout.** `.s-walk` is as tall as the walk is long, its `.stage` is sticky, and the `.track` of `.bay`s slides
+sideways. Set `--bays` on `.s-walk` to the number of bays. Anything with `data-depth` passes faster than the wall and
+`data-turn` tilts it. On upright screens each bay is a column: `.rise` puts the words first and lets the picture rise
+from the floor.
+
+**When it stacks.** Without JavaScript, with reduced motion, or on a screen too short for every bay’s words to fit
+(most phones held sideways), the bays stack down the page and scroll as normal. Nothing is ever cut off.
 
 | URL | File | |
 | --- | --- | --- |
@@ -122,7 +127,7 @@ today (`lounge-2048`), taken by a customer for Tripadvisor. A passer-by in its d
 Packets are the makers’ own packshots.
 
 The cut-outs in `assets/img/cut/` are those same photographs with the background removed. Small ones of objects were enlarged with
-an upscaler, as were the cup and table in the photo behind “Come in.” (`room-1530`); the rim of the brunch plate, cropped in the original, was
+an upscaler; the rim of the brunch plate, cropped in the original, was
 continued; and the crates were tidied where the counter showed through. Nati’s face is untouched.
 
 None is licensed to us. Ask Nati (or the council) before this goes anywhere public, or swap in his own. The
@@ -141,7 +146,7 @@ It’s all in `assets/js/lily.js`. With reduced motion, the moment simply appear
   shop’s collection times), the hours tables in all three pages, and the `openingHoursSpecification` in
   `index.html`. Change them together.
 - **Story text:** ordinary HTML in `index.html`, one `<article class="bay">` per stop on the walk. Its
-  wall is the class next to it (`teal`, `blush`, `rasp`, `paper`, `chalk`, `tan`, `photo`).
+  wall is the class next to it (`teal`, `blush`, `rasp`, `paper`, `chalk`, `tan`).
 - **Menu:** `menu/index.html`. **Shop:** in Shopify once connected; until then `assets/js/catalogue.js`.
 
 ## Check it
@@ -152,8 +157,8 @@ python3 tools/check_site.py      # every local link and image exists, alt text, 
 npm ci && node scripts/check-live.mjs http://localhost:8000/
 ```
 
-`check-live.mjs` walks the story rest point by rest point on a phone and a desktop, checks that every stop shows
-something new, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
+`check-live.mjs` walks the story stop by stop on a phone and a desktop, checks that every stop shows
+something new and that each arrow key moves exactly one, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
 
 ## Deploy
 
@@ -168,6 +173,6 @@ own topic, and open the site once with `#me` on the end to stop it pinging for y
 ## Credits
 
 Type: Cormorant Garamond and Josefin Sans (SIL Open Font License; texts in `assets/fonts/`). GSAP (standard
-no-charge licence) and Lenis (MIT): see `assets/vendor/README.txt`.
+no-charge licence): see `assets/vendor/README.txt`.
 
 Site by AlexWilder-Dev.

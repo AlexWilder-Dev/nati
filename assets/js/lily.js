@@ -5,8 +5,8 @@
  * Same Lily, the same five taps and the same five seconds as on the other sites.
  */
 (() => {
-  const mark = document.querySelector(".s-open .wordmark");
-  const stage = document.querySelector(".s-open .stage");
+  const mark = document.querySelector(".b-sign .wordmark");
+  const stage = document.querySelector(".b-sign");
   if (!mark || !stage || !window.gsap) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 

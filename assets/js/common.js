@@ -70,19 +70,10 @@
   barHeight();
   window.addEventListener("resize", barHeight);
 
-  // On a phone each bay's words sit on a counter with the photograph standing on top of it, so the
-  // photograph needs to know how tall the words came out.
-  const bays = document.querySelectorAll(".bay");
-  const floors = () => { for (const b of bays) b.style.setProperty("--floor", `${b.querySelector(".words").offsetHeight}px`); };
-  if (bays.length) { floors(); window.addEventListener("resize", floors); window.addEventListener("load", floors); if (document.fonts) document.fonts.ready.then(floors); }
-
-  // Inner pages: the top bar takes a backing once you scroll.
-  if (document.body.classList.contains("inner")) {
-    const top = document.querySelector(".top");
-    const onScroll = () => top && top.classList.toggle("scrolled", window.scrollY > 40);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-  }
+  // The sign along the top takes its solid backing as soon as you move off the big one.
+  const backing = () => bar && bar.classList.toggle("scrolled", window.scrollY > 40);
+  window.addEventListener("scroll", backing, { passive: true });
+  backing();
 
   // The menu's tabs, on a phone: mark the section being read, and keep its tab in view.
   const menuTabs = document.querySelector(".tabs");

@@ -278,29 +278,33 @@ Quotes:
 - No delivery-app listing, so there's no online ordering of any kind.
 - The things that make the place itself (Nati, the record sleeves, the chalkboard, Nonna's sauce, the Italian shelf) aren't on any page.
 
-## 14. Design reasoning (second rebuild, 22 Dec 2026)
+## 14. Design reasoning (third version, 22 Dec 2026)
 
 The standard is **One Shot Sakura** (https://oneshot-sakura.vercel.app): a site that "transitions like a story",
 where the flow matters more than the art. The benchmarks are Brook House and Boots & Daisies.
 
-Two versions came before. The first (drawn products and a drink builder) was scrapped as generic. The second moved a
-camera over dimmed photographs with small serif lines on top. It flowed, but any restaurant could have had it, and the
-blurred opening was disliked. This one starts from what is only true of Nati's.
+What came before, and what was wrong with each:
 
-- **The walls are the design.** The café is painted raspberry, teal and pink, with a blackboard and white shelves.
-  Those are the page's grounds, at full strength, one to a stop. Before, they were only visible through a dark shade.
-- **Cut-outs, not dimmed photographs.** Nati, his crates, his lunch boxes and his chairs stand on those walls. It
-  uses the photos that exist (small, mixed in quality, a few phone shots) at sizes they can hold, and there
-  is no drawn decoration.
-- **Two voices.** The fascia's wide capitals name things, as his signs do. The light serif speaks: Nati's words, and
-  the lines that welcome you in.
-- **The sign becomes the shop.** The opening is his sign; scrolling hangs it on the building, then goes in through the
-  window, where the lettering reads backwards. That is the one big transition, and it says where you are.
-- **Then a walk, sideways.** Inside, you walk past the counter instead of turning pages. Each wall arrives while the last
-  one leaves, so nothing cuts or fades between stops.
+1. Drawn products and a drink builder: generic, scrapped.
+2. A camera over dimmed photographs with small serif lines on top: it flowed, but any restaurant could have had it.
+3. Painted walls and cut-outs, but opening and closing on two of the old dimmed scenes, with a top bar that changed
+   colour at each stop. The walls, the menu and the shop were liked. The home page "looks like cutting two sites together
+   badly", and the scrolling faltered, above all with the arrow keys.
+
+So this version keeps the walls and makes them the whole thing.
+
+- **One wall, one direction.** Every stop is a bay on the same wall and every move is a step sideways along it. No zoom,
+  no fold, no cut from one kind of scene to another. Each wall arrives while the last one leaves.
+- **One bar.** The raspberry fascia, the same on all three pages, part of the big sign at the start and a strip after.
+- **One way of lettering.** The sign's wide capitals name every stop; an italic serif speaks under them.
+- **Photographs as pictures, not backdrops.** The shopfront and the room hang bright and whole, at either end of the
+  walk, facing each other. Words never sit on a photo, so nothing has to be dimmed to be read.
+- **Cut-outs** use the photos that exist (small, mixed in quality) at sizes they can hold, with no drawn decoration.
 - **Sakura's devices, in Nati's terms.** The petals are pomegranate seeds, from the logo. The seal is the pomegranate.
-- **Pacing.** Never stop halfway, never overshoot, never need two scrolls. Eleven stops, one gesture each,
-  tested with hard flicks, wheel spins, slow notches and swipes, and with the page kept busy.
+- **Pacing.** Never stop halfway, never overshoot, never need two gestures. The scroll engine was written again
+  from nothing: one spring moves everything, so presses, swipes and links can't pull against each other.
+- **Upright screens get their own layout,** whole things above their words, cropped things rising from the floor, each
+  sized from the room the words leave, so nothing overlaps at any phone size. If a screen is too short, the bays stack.
 - **The menu is the blackboard,** with Nati standing behind it.
 - **The shop** mixes large signature pieces, each a painted wall with the thing itself on it, with cards that hold lists.
   Everything is paid in advance through Shopify, which needs no server on a static site. Only things on the café's own

@@ -1,4 +1,4 @@
-// After each deploy: walk the story on a phone and a desktop, rest point by rest point,
+// After each deploy: walk the story on a phone and a desktop, stop by stop, try the arrow keys,
 // then the menu and the shop (add, choose a time, pay, finish a demo order). Fails if a stop
 // shows no new words, a script errors, or a file on the site 404s.
 // Usage: node scripts/check-live.mjs https://alexwilder-dev.github.io/nati/
@@ -27,25 +27,35 @@ for (const phone of [true, false]) {
     else failures.push(`${label}: ${r.status()} ${r.url()}`)
   })
 
-  // The story: every rest point should show words on screen.
+  // The story: it should be walking, every stop should show new words, and the arrow keys should
+  // move exactly one stop.
   await page.goto(site, { waitUntil: 'networkidle' })
   await page.waitForTimeout(1200)
-  const zones = await page.evaluate(() => (window.__rests ? window.__rests() : null))
-  if (!zones) failures.push(`${label}: the story's pacing didn't start`)
-  const rests = (zones || []).flatMap((z) => z.rests)
+  const stops = await page.evaluate(() => (window.__walk && window.__walk.on() ? window.__walk.stops() : []))
+  if (stops.length < 2) failures.push(`${label}: the walk along the wall didn't start`)
   let before = ''
-  for (const [i, y] of rests.entries()) {
-    await page.evaluate((y) => window.__lenis.scrollTo(y, { immediate: true, force: true }), y)
-    await page.waitForTimeout(1300)
+  for (const i of stops.keys()) {
+    await page.evaluate((i) => window.__walk.stand(i), i)
+    await page.waitForTimeout(350)
     const words = await page.evaluate(() => {
-      const vis = (el) => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.visibility !== 'hidden' && Number(s.opacity) > 0.5 && r.bottom > 0 && r.top < innerHeight && r.width > 0 && r.left > -1 && r.left < innerWidth - 40 }
-      return [...document.querySelectorAll('main h1, main h2, main blockquote p, main h3')].filter(vis).map((el) => el.textContent.trim()).filter(Boolean)
+      const seen = (el) => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.visibility !== 'hidden' && Number(s.opacity) > 0.5 && r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.left > -1 && r.right < innerWidth + 1 }
+      return [...document.querySelectorAll('main h1, main h2')].filter(seen).map((el) => el.textContent.trim()).filter(Boolean)
     })
-    // The walk moves sideways, so each stop must show something new, not just something.
     const ok = words.length > 0 && words.join() !== before
     before = words.join()
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} rest ${i} @${y}: ${words.slice(0, 2).join(' | ') || '(nothing)'}`)
-    if (!ok) failures.push(`${label}: rest ${i} at ${y}px shows no new words`)
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} stop ${i}: ${words.join(' | ') || '(nothing)'}`)
+    if (!ok) failures.push(`${label}: stop ${i} shows no new words`)
+  }
+  if (stops.length > 4) {
+    await page.evaluate(() => window.__walk.stand(2))
+    for (const [key, want] of [['ArrowRight', 3], ['ArrowDown', 4], ['ArrowUp', 3], ['ArrowLeft', 2]]) {
+      await page.keyboard.press(key)
+      await page.waitForFunction(() => !window.__walk.moving(), null, { timeout: 8000 }).catch(() => {})
+      const y = await page.evaluate(() => window.scrollY)
+      const ok = Math.abs(y - stops[want]) < 2
+      console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} ${key} to stop ${want}`)
+      if (!ok) failures.push(`${label}: ${key} landed at ${Math.round(y)}px, not stop ${want} (${Math.round(stops[want])}px)`)
+    }
   }
 
   // The menu.
