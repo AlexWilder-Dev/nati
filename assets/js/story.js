@@ -27,6 +27,17 @@
   let to = 0;                   // the stop we're at or heading for
   let moving = false, hold = false, drag = null, timer = 0, wrote = -1;
 
+  // On a phone, up-and-down swipes are left to the browser: Safari only tucks its toolbar away when a
+  // finger scrolls the page itself. CSS scroll snapping catches it on one bay a swipe. It is let go
+  // while we move the page ourselves, and below the walk, where the page scrolls freely.
+  const phone = matchMedia("(hover: none) and (pointer: coarse)").matches && CSS.supports("scroll-snap-stop", "always");
+  const snap = (yes) => { if (phone) root.classList.toggle("snapping", yes && on && pos <= end() + 2); };
+  if (phone) bays.forEach((_, i) => {
+    const el = document.createElement("i");
+    el.className = "catch"; el.style.top = `calc(${i} * 100svh)`; el.setAttribute("aria-hidden", "true");
+    walk.append(el);
+  });
+
   const stop = (i) => start + i * gap;
   const end = () => stop(LAST);
   const bottom = () => root.scrollHeight - window.innerHeight;
@@ -53,6 +64,7 @@
       for (const el of parts[i].pans) el.style.transform = `translate3d(${q * 6}%, 0, 0)`;
       parts[i].lines.forEach((el, n) => { el.style.transform = q < 0 ? `translate3d(${(1 - easeOut(1 + q)) * (0.04 + Math.min(n, 9) * 0.02) * W}px, 0, 0)` : ""; });
     }
+    bays.forEach((b, i) => b.classList.toggle("here", now.has(i)));
     drawn = now;
     ground(near);
   };
@@ -71,19 +83,20 @@
     pos = aim + (off + temp) * decay;
     if (Math.abs(goal - pos) < 0.5 && Math.abs(vel) < 12) { pos = goal; vel = 0; moving = false; }
     write();
-    if (moving) requestAnimationFrame(frame);
+    if (moving) requestAnimationFrame(frame); else snap(true);
   };
   const run = (y) => {
     clearTimeout(timer);
     hold = false;
     goal = clamp(y, 0, bottom());
     if (moving) return;
-    if (Math.abs(goal - pos) < 0.5) { pos = goal; write(); return; }
+    snap(false);
+    if (Math.abs(goal - pos) < 0.5) { pos = goal; write(); snap(true); return; }
     moving = true; lead = pos; last = performance.now();
     requestAnimationFrame(frame);
   };
   const go = (i) => { to = clamp(i, 0, LAST); run(stop(to)); };
-  const jump = (y) => { moving = false; vel = 0; hold = false; pos = goal = lead = y; to = clamp(Math.round((y - start) / gap), 0, LAST); write(); };
+  const jump = (y) => { moving = false; vel = 0; hold = false; pos = goal = lead = y; to = clamp(Math.round((y - start) / gap), 0, LAST); snap(false); write(); snap(true); };
 
   const inWalk = () => pos <= end() + 2;
 
@@ -118,6 +131,7 @@
 
   // ---------- Fingers ----------
   // The wall follows your finger, up-and-down or side to side, then settles on this bay or the next.
+  // (On a phone only side to side is handled here; see the note on snapping above.)
   window.addEventListener("touchstart", (e) => {
     if (!on) return;
     if (e.touches.length > 1) { if (drag && drag.ours) go(to); drag = null; return; }
@@ -136,7 +150,14 @@
       const fwd = (drag.axis === "x" ? dx : dy) > 0, up = drag.axis === "y";
       // the page's own business: below the walk, on from the last bay, or pulling down on the first
       drag.ours = !(!inWalk() || (up && fwd && drag.base === LAST && pos > end() - 2) || (up && !fwd && pos < start + 1));
-      if (drag.ours) { moving = false; vel = 0; }
+      if (up && phone) {
+        // the browser's from here: held to the bays within the walk, free to run on from the last one
+        if (moving) { moving = false; vel = 0; }
+        if (drag.ours) snap(true); else if (fwd) snap(false);
+        drag.ours = false;
+        return;
+      }
+      if (drag.ours) { moving = false; vel = 0; snap(false); }
     }
     if (!drag.ours) return;
     if (e.cancelable) e.preventDefault();
@@ -149,7 +170,7 @@
   const release = (e) => {
     if (!on || !drag) return;
     const d = drag; drag = null;
-    if (!d.ours) { if (!d.axis && moving === false && inWalk() && Math.abs(pos - stop(to)) > 1) go(to); return; }
+    if (!d.ours) { if (!phone && !d.axis && moving === false && inWalk() && Math.abs(pos - stop(to)) > 1) go(to); return; }
     const [t0, m0] = d.trail[0], [t1, m1] = d.trail[d.trail.length - 1];
     const travelled = m1, speed = t1 > t0 && e.timeStamp - t1 < 90 ? (m1 - m0) / (t1 - t0) : 0; // px, px per ms
     const flick = Math.abs(speed) > 0.25 ? Math.sign(speed) : 0;
@@ -187,6 +208,10 @@
     if (!on || moving || drag) return;
     if (hold && window.scrollY < end()) { jump(end()); return; }
     hold = false;
+    if (root.classList.contains("snapping")) { // the browser is seeing to it
+      if (pos > end() + 2) snap(false); // something other than a finger brought us below the walk
+      return;
+    }
     if (pos < end() - 1) go(Math.round((pos - start) / gap));
   };
   window.addEventListener("scroll", () => {
@@ -257,18 +282,21 @@
     const was = on, at = laid ? to : null, below = on ? Math.max(0, pos - end()) : 0;
     laid = true;
     clear();
+    root.classList.remove("live"); // measured with the toolbar showing, the tightest it gets
     root.classList.toggle("walk", !reduce.matches);
     measure();
+    for (const h of [800, 700, 610]) root.classList.toggle(`h${h}`, !reduce.matches && gap <= h);
     on = !reduce.matches && gap > 1 && fits();
     root.classList.toggle("walk", on);
     size = shape();
     if (!on) {
-      moving = false; root.dataset.ground = "dark";
+      moving = false; root.dataset.ground = "dark"; root.classList.remove("snapping", "live", "h800", "h700", "h610");
       // turned sideways part-way along: stay at the same bay, now further down a page
       if (was) { const b = bays[at], y = b.getBoundingClientRect().top + window.scrollY; window.scrollTo(0, below ? y + b.offsetHeight + below - window.innerHeight : at ? y - document.querySelector(".top").offsetHeight : 0); }
       return;
     }
     measure();
+    root.classList.add("live");
     drawn = new Set(bays.keys());
     pos = at === null ? window.scrollY : stop(at) + below;
     if (pos <= end()) jump(stop(clamp(Math.round((pos - start) / gap), 0, LAST))); else { goal = lead = pos; to = LAST; write(); }

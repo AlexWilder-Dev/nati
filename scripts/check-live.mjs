@@ -58,6 +58,26 @@ for (const phone of [true, false]) {
     }
   }
 
+  // On a phone a swipe must scroll the page itself (or the browser's toolbar never tucks away), one stop a time.
+  if (phone && stops.length > 4) {
+    await page.evaluate(() => {
+      window.__walk.stand(2)
+      window.__blocked = 0
+      window.addEventListener('touchmove', (e) => { if (e.defaultPrevented) window.__blocked++ })
+    })
+    const touch = await context.newCDPSession(page)
+    const send = (type, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: y === null ? [] : [{ x: 200, y }] })
+    await send('touchStart', 700)
+    for (let y = 620; y >= 180; y -= 80) { await send('touchMove', y); await page.waitForTimeout(10) }
+    await send('touchEnd', null)
+    let y = -1
+    for (let i = 0, was = -2; i < 30 && y !== was; i++) { was = y; await page.waitForTimeout(300); y = await page.evaluate(() => window.scrollY) }
+    const blocked = await page.evaluate(() => window.__blocked)
+    const ok = Math.abs(y - stops[3]) < 2 && !blocked
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} swipe to stop 3, ${blocked} touches blocked`)
+    if (!ok) failures.push(`${label}: a swipe from stop 2 ended at ${Math.round(y)}px, not stop 3 (${Math.round(stops[3])}px), with ${blocked} touches blocked`)
+  }
+
   // The menu.
   await page.goto(site + 'menu/', { waitUntil: 'networkidle' })
   const dishes = await page.locator('.dishes li').count()

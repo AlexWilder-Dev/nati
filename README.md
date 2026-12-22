@@ -37,6 +37,11 @@ tabbing to a link walks to its bay. It never rests between two stops. It’s all
 scroll position is the place on the wall, and one spring does all the moving, so a new press bends the walk instead of
 restarting it.
 
+**On phones** up-and-down swipes are left to the browser, caught at one stop a swipe by CSS scroll snapping
+(`html.snapping`). Safari and Chrome only tuck their toolbars away when a finger scrolls the page itself, so nothing may
+call `preventDefault` on those touches or move the page for them. When the toolbar goes, `--under` drops to nothing and
+the bay on screen eases out into the space. Sideways swipes are still handled in `story.js`.
+
 **Layout.** `.s-walk` is as tall as the walk is long, its `.stage` is sticky, and the `.track` of `.bay`s slides
 sideways. Set `--bays` on `.s-walk` to the number of bays. Anything with `data-depth` passes faster than the wall and
 `data-turn` tilts it. On upright screens each bay is a column: `.rise` puts the words first and lets the picture rise
@@ -158,7 +163,7 @@ npm ci && node scripts/check-live.mjs http://localhost:8000/
 ```
 
 `check-live.mjs` walks the story stop by stop on a phone and a desktop, checks that every stop shows
-something new and that each arrow key moves exactly one, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
+something new, that each arrow key moves exactly one, and that a finger on a phone scrolls the page itself, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
 
 ## Deploy
 

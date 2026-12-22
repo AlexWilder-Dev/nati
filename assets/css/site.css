@@ -122,14 +122,25 @@ html:not(.motion) .seeds { display: none; }
    html.walk (story.js, once it knows every bay fits) lays them side by side in a sticky stage.
    100svh is the screen with a phone's toolbar showing, 100vh with it hidden: words keep to the first,
    walls and anything rising from the floor reach down to the second. */
-.stage { position: relative; }
+.s-walk, .stage { position: relative; }
+/* --under is how much of the wall a phone's toolbar is covering. When the bar tucks away the bay on
+   screen eases out into the room it leaves. */
+@property --under { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .track { position: relative; z-index: 0; }
 .bay { --wall: var(--paper); --rule: rgba(31, 27, 25, 0.2); --under: 0px; position: relative; z-index: 0; min-height: 100svh; display: grid; align-items: center; padding: calc(var(--topbar) + 14px) 0 calc(22px + var(--under)); color: var(--ink); overflow: clip; }
 .bay::before { content: ""; position: absolute; inset: 0 -1px 0 0; z-index: -1; background: var(--wall); }
 .walk .s-walk { height: calc((var(--bays) - 1) * 100svh + 100vh); }
 .walk .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; overflow: clip; touch-action: pan-y pinch-zoom; }
 .walk .track { display: flex; width: calc(var(--bays) * 100%); height: 100%; will-change: transform; }
+/* On a phone the page itself does the scrolling (that's what lets the toolbar tuck away) and catches
+   on one bay a swipe. story.js lays a .catch at each stop. */
+.catch { display: none; }
+html.snapping { scroll-snap-type: y mandatory; }
+.snapping .catch { display: block; position: absolute; left: 0; width: 1px; height: 100svh; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+.snapping .s-close { scroll-snap-align: start; }
 .walk .bay { --under: calc(100vh - 100svh); flex: none; width: calc(100% / var(--bays)); height: 100%; min-height: 0; overflow: visible; }
+.walk.live .bay { --under: calc(100vh - 100dvh); }
+.walk.live .bay.here { transition: --under 0.45s var(--ease); }
 
 .bay.rasp { --wall: linear-gradient(200deg, #c4576d 0%, var(--rasp) 46%, #9a324b 100%); }
 .bay.teal { --wall: linear-gradient(200deg, #347a61 0%, #275f4c 48%, #1d4a3b 100%); }
@@ -255,6 +266,7 @@ html:not(.motion) .seeds { display: none; }
   .bay { display: flex; flex-direction: column; align-items: stretch; padding: calc(var(--topbar) + 10px) 0 calc(24px + var(--under)); }
   .bay .art { position: relative; inset: auto; flex: 1 1 0; min-height: 38svh; container-type: size; }
   .walk .bay .art { min-height: 0; }
+  .walk .bay { overflow: clip; }
   .bay .words, .bay.b-in .words, .bay.b-visit .words { width: auto; margin: 0; align-self: stretch; padding: 16px var(--gutter) 0; gap: 10px; }
   .bay.rise { padding-bottom: 0; }
   .bay.rise .art { order: 2; }
@@ -292,27 +304,29 @@ html:not(.motion) .seeds { display: none; }
   .shakes .after { grid-column: auto; flex-direction: column; align-items: flex-start; padding: 14px 0 0; gap: 14px; }
   .shakes .after .pill { align-self: flex-start; }
   .b-coffee .o-tray { --w: min(108cqw, 1.66 * 100cqh); left: calc(50% - 0.5 * var(--w)); bottom: 1cqh; width: var(--w); }
-  .shelves { left: 0; width: auto; bottom: 9cqh; gap: 7cqh; }
-  .shelf { height: min(39cqh, 50cqw); }
+  .shelves { left: 0; width: auto; bottom: calc(9cqh + var(--under)); gap: 7cqh; }
+  .shelf { height: min(39cqh - 0.5 * var(--under), 50cqw); }
   .b-visit .sign-type { font-size: min(15.5vw, 10.4svh, 8.4rem); }
   .b-visit .o-chairs { --w: min(88cqw, 1.03 * 100cqh); left: calc(54% - 0.5 * var(--w)); right: auto; width: var(--w); }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 800px) { .walk .shakes .after p { display: none; } }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
-  .walk .b-nati blockquote, .walk .words .small, .walk .b-lunch .under { display: none; }
-  .bay .words { gap: 7px; }
-  .list li { font-size: 1.04rem; padding: 0.26em 0 0.3em; }
-  .shakes .list li { font-size: 1.04rem; padding: 0.2em 0 0.32em; }
-  .words .note, .bay .under { font-size: 1.08rem; line-height: 1.3; }
-  .facts { gap: 6px; margin-top: 6px; }
+/* .h800, .h700, .h610: story.js sets these from the height with the toolbar showing, so nothing flips
+   when it tucks away */
+@media (max-aspect-ratio: 1/1) { .h800 .shakes .after p { display: none; } }
+@media (max-aspect-ratio: 1/1) {
+  .h700 .b-nati blockquote, .h700 .words .small, .h700 .b-lunch .under { display: none; }
+  .h700 .bay .words { gap: 7px; }
+  .h700 .list li { font-size: 1.04rem; padding: 0.26em 0 0.3em; }
+  .h700 .shakes .list li { font-size: 1.04rem; padding: 0.2em 0 0.32em; }
+  .h700 .words .note, .h700 .bay .under { font-size: 1.08rem; line-height: 1.3; }
+  .h700 .facts { gap: 6px; margin-top: 6px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 610px) {
-  .walk .b-shakes .more { display: none; }
-  .walk .b-shakes { padding-top: calc(var(--topbar) + 4px); padding-bottom: calc(14px + var(--under)); }
-  .walk .b-shakes .words { padding-top: 8px; gap: 5px; }
-  .walk .shakes .list li { padding: 0.1em 0 0.2em; }
-  .walk .shakes .list span { font-size: 0.8em; }
-  .walk .shakes .after { padding-top: 10px; }
+@media (max-aspect-ratio: 1/1) {
+  .h610 .b-shakes .more { display: none; }
+  .h610 .b-shakes { padding-top: calc(var(--topbar) + 4px); padding-bottom: calc(14px + var(--under)); }
+  .h610 .b-shakes .words { padding-top: 8px; gap: 5px; }
+  .h610 .shakes .list li { padding: 0.1em 0 0.2em; }
+  .h610 .shakes .list span { font-size: 0.8em; }
+  .h610 .shakes .after { padding-top: 10px; }
 }
 /* Stacked, only the first bay has the bar over it */
 html:not(.walk) .bay:not(.b-sign) { padding-top: 44px; scroll-margin-top: var(--topbar); }
