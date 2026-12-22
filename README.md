@@ -122,7 +122,7 @@ today (`lounge-2048`), taken by a customer for Tripadvisor. A passer-by in its d
 Packets are the makers’ own packshots.
 
 The cut-outs in `assets/img/cut/` are those same photographs with the background removed. Small ones of objects were enlarged with
-an upscaler; the rim of the brunch plate, cropped in the original, was
+an upscaler, as were the cup and table in the photo behind “Come in.” (`room-1530`); the rim of the brunch plate, cropped in the original, was
 continued; and the crates were tidied where the counter showed through. Nati’s face is untouched.
 
 None is licensed to us. Ask Nati (or the council) before this goes anywhere public, or swap in his own. The
