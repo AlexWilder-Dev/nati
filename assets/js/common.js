@@ -66,12 +66,19 @@
 
   // Things that stick below the top bar need its height.
   const bar = document.querySelector(".top");
-  const barHeight = () => bar && document.documentElement.style.setProperty("--topbar", `${bar.offsetHeight}px`);
+  let barWas = 0, wideWas = 0;
+  const barHeight = () => {
+    // a phone's toolbars coming and going is a resize too, and changes nothing here
+    if (!bar || root.clientWidth === wideWas) return;
+    wideWas = root.clientWidth;
+    if (bar.offsetHeight !== barWas) root.style.setProperty("--topbar", `${(barWas = bar.offsetHeight)}px`);
+  };
   barHeight();
   window.addEventListener("resize", barHeight);
 
   // The sign along the top takes its solid backing as soon as you move off the big one.
-  const backing = () => bar && bar.classList.toggle("scrolled", window.scrollY > 40);
+  let backed = null;
+  const backing = () => { const y = window.scrollY > 40; if (bar && y !== backed) bar.classList.toggle("scrolled", (backed = y)); };
   window.addEventListener("scroll", backing, { passive: true });
   backing();
 
@@ -93,10 +100,12 @@
 
   // ---------- Pomegranate seeds ----------
   // A few ruby seeds drift down through the story, quicker while you scroll. They're the
-  // seeds in Nati's pomegranate, the way Sakura's petals drift through its garden.
+  // seeds in Nati's pomegranate, the way Sakura's petals drift through its garden. (On a touch screen
+  // story.js lets them fall inside each bay instead: a canvas pinned over the page is what Safari
+  // won't show behind its toolbar.)
   const canvas = document.querySelector("canvas.seeds");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (canvas && !reduce) {
+  if (canvas && !reduce && !matchMedia("(hover: none) and (pointer: coarse)").matches) {
     const ctx = canvas.getContext("2d");
     // ruby seeds on light walls; on the raspberry, teal and black ones they need paler company
     const COLOURS = { light: ["#b5455a", "#c2364f", "#9e2b40", "#d77486"], dark: ["#7c1730", "#f0b9c4", "#6b1128", "#e59aa8"] };

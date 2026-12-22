@@ -28,7 +28,7 @@
   --topbar: 74px;         /* measured by common.js */
   --serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
   --caps: "Josefin Sans", "Futura", "Century Gothic", system-ui, sans-serif;
-  --gutter: max(5vw, 20px);
+  --gutter: max(5vw, 20px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -111,36 +111,49 @@ h1, h2, h3, p, blockquote, figure { margin: 0; }
 /* ---------- Pomegranate seeds drifting through the story ---------- */
 .seeds { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
 html:not(.motion) .seeds { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .seeds { display: none; } /* they fall inside each bay instead: see .fall */
+  /* what shows past the two ends of the page, and behind Safari's toolbar at the foot of it */
+  body.home { background: var(--night); }
+}
 
 /* ---------- Sign lettering ----------
    The fascia's wide white capitals name things; the serif is for Nati's own voice. */
 .sign-type { font: 400 clamp(2.5rem, 5.7vw, 6rem)/0.94 var(--caps); letter-spacing: 0.035em; text-transform: uppercase; text-wrap: balance; }
 .under { font: italic 400 clamp(1.2rem, 1.65vw, 2rem)/1.35 var(--serif); max-width: 30ch; }
 
-/* ---------- The walk: one long painted wall, a bay to a screen ----------
-   Stacked first: each bay is an ordinary block whose words are in the flow, so nothing can be cut off.
-   html.walk (story.js, once it knows every bay fits) lays them side by side in a sticky stage.
-   100svh is the screen with a phone's toolbar showing, 100vh with it hidden: words keep to the first,
-   walls and anything rising from the floor reach down to the second. */
+/* ---------- The wall: one long painted wall, a bay to a screen ----------
+   Three ways to see it, chosen by story.js:
+   - stacked (no class): ordinary blocks with their words in the flow, so nothing can be cut off.
+   - html.walk (a mouse): the bays stand side by side in a sticky stage and you walk along them.
+   - html.paged (a touch screen): the bays run down the page and the browser snaps to one a swipe.
+     Nothing is sticky or fixed, because Safari paints a flat strip behind its toolbar instead of
+     anything pinned there. Every size comes from svh and lvh, which stay put when the toolbars come
+     and go, so nothing is laid out again. Don't use vh, dvh or a transition on size in here.
+   Words keep to the screen with the toolbars showing (100svh). --under is what may be behind them:
+   walls and anything rising from the floor carry on down through it. */
 .s-walk, .stage { position: relative; }
-/* --under is how much of the wall a phone's toolbar is covering. When the bar tucks away the bay on
-   screen eases out into the room it leaves. */
-@property --under { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .track { position: relative; z-index: 0; }
 .bay { --wall: var(--paper); --rule: rgba(31, 27, 25, 0.2); --under: 0px; position: relative; z-index: 0; min-height: 100svh; display: grid; align-items: center; padding: calc(var(--topbar) + 14px) 0 calc(22px + var(--under)); color: var(--ink); overflow: clip; }
 .bay::before { content: ""; position: absolute; inset: 0 -1px 0 0; z-index: -1; background: var(--wall); }
-.walk .s-walk { height: calc((var(--bays) - 1) * 100svh + 100vh); }
-.walk .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; overflow: clip; touch-action: pan-y pinch-zoom; }
+.walk .s-walk { height: calc(var(--bays) * 100svh); }
+.walk .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; overflow: clip; touch-action: pan-y pinch-zoom; }
 .walk .track { display: flex; width: calc(var(--bays) * 100%); height: 100%; will-change: transform; }
-/* On a phone the page itself does the scrolling (that's what lets the toolbar tuck away) and catches
-   on one bay a swipe. story.js lays a .catch at each stop. */
-.catch { display: none; }
-html.snapping { scroll-snap-type: y mandatory; }
-.snapping .catch { display: block; position: absolute; left: 0; width: 1px; height: 100svh; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
-.snapping .s-close { scroll-snap-align: start; }
-.walk .bay { --under: calc(100vh - 100svh); flex: none; width: calc(100% / var(--bays)); height: 100%; min-height: 0; overflow: visible; }
-.walk.live .bay { --under: calc(100vh - 100dvh); }
-.walk.live .bay.here { transition: --under 0.45s var(--ease); }
+.walk .bay { flex: none; width: calc(100% / var(--bays)); height: 100%; min-height: 0; overflow: visible; }
+
+html.paged { scroll-snap-type: y mandatory; }
+.paged .bay { --under: calc(var(--bay, 100lvh) - 100svh); height: var(--bay, 100lvh); min-height: 0; contain: layout paint style; }
+/* what the browser catches on: no taller than the screen, or it could come to rest part-way down a bay */
+.catch { position: absolute; top: 0; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
+.paged .s-close { scroll-snap-align: start; padding-top: var(--topbar); }
+.probe { position: absolute; visibility: hidden; height: 100svh; }
+/* each bay's things slide along the wall into place as it arrives, the nearer ones from further off */
+.paged .bay .cut { rotate: var(--turn, 0deg); will-change: transform; transition: transform 1s var(--ease); }
+.paged.motion .bay:not(.seen, .b-sign) .cut { transform: translate3d(calc(12vw + var(--depth, 0.1) * 130vw), 0, 0); }
+/* seeds falling in front of one bay (story.js) */
+.fall { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; contain: strict; }
+.fall i { position: absolute; left: 0; top: 0; background: center / contain no-repeat; will-change: transform; }
+.fall.away { display: none; }
 
 .bay.rasp { --wall: linear-gradient(200deg, #c4576d 0%, var(--rasp) 46%, #9a324b 100%); }
 .bay.teal { --wall: linear-gradient(200deg, #347a61 0%, #275f4c 48%, #1d4a3b 100%); }
@@ -166,12 +179,28 @@ html.snapping { scroll-snap-type: y mandatory; }
 .words .small { font: italic 400 1.1rem/1.4 var(--serif); opacity: 0.85; }
 .art { position: absolute; inset: 0; }
 .cut { position: absolute; }
-.cut img { width: 100%; height: auto; filter: drop-shadow(0 26px 34px rgba(20, 10, 8, 0.32)); }
+.cut img { position: relative; width: 100%; height: auto; }
+.page-head .cut img { filter: drop-shadow(0 26px 34px rgba(20, 10, 8, 0.32)); }
+/* On the wall the shadows are small pictures, blurred once beforehand: a live drop-shadow this soft is
+   the most expensive thing on the page to paint. */
+.bay .cut { isolation: isolate; }
+.bay .cut::before { content: ""; position: absolute; inset: var(--pad); z-index: -1; background: var(--shade) 0 0 / 100% 100% no-repeat; }
+.hero-nati { --shade: url("../img/cut/shadow/nati.webp"); --pad: -11.60% -8.08%; }
+.hero-crates { --shade: url("../img/cut/shadow/crates.webp"); --pad: -18.31% -10.00%; }
+.o-pour { --shade: url("../img/cut/shadow/pour.webp"); --pad: -10.26% -13.85%; }
+.o-plate { --shade: url("../img/cut/shadow/plate.webp"); --pad: -24.03% -11.92%; }
+.o-board { --shade: url("../img/cut/shadow/board.webp"); --pad: -10.99% -20.00%; }
+.o-avo { --shade: url("../img/cut/shadow/avo.webp"); --pad: -13.54% -20.00%; }
+.o-prawn { --shade: url("../img/cut/shadow/prawn.webp"); --pad: -14.05% -20.00%; }
+.o-juice { --shade: url("../img/cut/shadow/juice.webp"); --pad: -9.87% -20.00%; }
+.o-tray { --shade: url("../img/cut/shadow/tray.webp"); --pad: -21.23% -11.92%; }
+.o-chairs { --shade: url("../img/cut/shadow/chairs.webp"); --pad: -12.40% -11.92%; }
 .walk .cut { will-change: transform; }
 /* photographs hang at full strength, floor to ceiling, and drift a little inside their frame */
 .pic { position: absolute; inset: 0; overflow: hidden; background: var(--paper-2); }
 .pic picture { display: block; width: 100%; height: 100%; }
 .pic img { width: 114%; max-width: none; height: 100%; margin-left: -7%; object-fit: cover; }
+.paged .pic img { width: 100%; margin-left: 0; }
 .bay blockquote { margin: 0; font: italic 300 clamp(1.5rem, 2.5vw, 2.6rem)/1.14 var(--serif); }
 .bay .aside { position: absolute; z-index: 4; }
 
@@ -193,10 +222,8 @@ html.snapping { scroll-snap-type: y mandatory; }
     linear-gradient(196deg, #c65a70 0%, var(--rasp) 46%, #98304a 100%); }
 .wordmark { position: absolute; left: 50%; top: var(--name-top); font: 400 var(--name)/0.86 var(--caps); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; color: #fff; transform: translateX(-50%); touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .hero-nati { right: 1vw; bottom: 0; width: min(66vw, 100svh); pointer-events: none; }
-.hero-nati img { filter: drop-shadow(0 10px 40px rgba(70, 10, 28, 0.35)); }
 /* the crates take the room left under the words, so they never cover them */
 .hero-crates { left: -1px; bottom: -7svh; width: min(56vw, 74svh, (104svh - var(--name-top) - 0.86 * var(--name) - var(--title-h)) / 0.45); pointer-events: none; }
-.hero-crates img { filter: drop-shadow(0 -6px 34px rgba(70, 10, 28, 0.35)); }
 .title { position: absolute; left: var(--gutter); top: calc(var(--name-top) + 0.86 * var(--name) + 3svh); display: flex; flex-direction: column; gap: 12px; }
 .bay .title .kicker { color: #fff; font-size: clamp(0.72rem, 0.95vw, 0.95rem); }
 .tagline { font: italic 400 clamp(1.3rem, 1.9vw, 1.8rem)/1.25 var(--serif); max-width: 21ch; text-wrap: balance; }
@@ -265,7 +292,7 @@ html.snapping { scroll-snap-type: y mandatory; }
 @media (max-aspect-ratio: 1/1) {
   .bay { display: flex; flex-direction: column; align-items: stretch; padding: calc(var(--topbar) + 10px) 0 calc(24px + var(--under)); }
   .bay .art { position: relative; inset: auto; flex: 1 1 0; min-height: 38svh; container-type: size; }
-  .walk .bay .art { min-height: 0; }
+  :is(.walk, .paged) .bay .art { min-height: 0; }
   .walk .bay { overflow: clip; }
   .bay .words, .bay.b-in .words, .bay.b-visit .words { width: auto; margin: 0; align-self: stretch; padding: 16px var(--gutter) 0; gap: 10px; }
   .bay.rise { padding-bottom: 0; }
@@ -281,8 +308,8 @@ html.snapping { scroll-snap-type: y mandatory; }
   .title { left: 0; right: 0; top: calc(var(--name-top) + 0.86 * var(--name) + 1.6svh); align-items: center; text-align: center; gap: 8px; }
   .bay .title .kicker { font-size: clamp(0.66rem, 1.7vw, 0.95rem); letter-spacing: 0.26em; }
   .tagline { font-size: clamp(1.2rem, 3vw, 1.8rem); max-width: 24ch; }
-  .hero-nati { --w: min(max(168vw, 76svh), 1.435 * (100svh - var(--topbar) - 27vw - 150px)); right: auto; left: calc(45vw - 0.36 * var(--w)); width: var(--w); }
-  .hero-crates { left: -4px; bottom: -3svh; width: min(94vw, 62svh); }
+  .hero-nati { --w: min(max(168vw, 76svh) + 0.45 * var(--under), 1.435 * (100svh + var(--under) - var(--topbar) - 27vw - 160px)); right: auto; left: calc(45vw - 0.36 * var(--w)); width: var(--w); }
+  .hero-crates { left: -4px; bottom: calc(0.2 * var(--under) - 3svh); width: min(94vw + 0.25 * var(--under), 62svh); }
   .walk .cue { display: none; }
 
   .bay.b-in, .bay.b-room { padding-top: var(--topbar); }
@@ -307,10 +334,9 @@ html.snapping { scroll-snap-type: y mandatory; }
   .shelves { left: 0; width: auto; bottom: calc(9cqh + var(--under)); gap: 7cqh; }
   .shelf { height: min(39cqh - 0.5 * var(--under), 50cqw); }
   .b-visit .sign-type { font-size: min(15.5vw, 10.4svh, 8.4rem); }
-  .b-visit .o-chairs { --w: min(88cqw, 1.03 * 100cqh); left: calc(54% - 0.5 * var(--w)); right: auto; width: var(--w); }
+  .b-visit .o-chairs { --w: min(88cqw, 1.03 * (100cqh - 0.6 * var(--under))); bottom: calc(0.6 * var(--under) - 1px); left: calc(54% - 0.5 * var(--w)); right: auto; width: var(--w); }
 }
-/* .h800, .h700, .h610: story.js sets these from the height with the toolbar showing, so nothing flips
-   when it tucks away */
+/* .h800, .h700, .h610: set once by story.js from the height with the toolbars showing */
 @media (max-aspect-ratio: 1/1) { .h800 .shakes .after p { display: none; } }
 @media (max-aspect-ratio: 1/1) {
   .h700 .b-nati blockquote, .h700 .words .small, .h700 .b-lunch .under { display: none; }
@@ -329,8 +355,8 @@ html.snapping { scroll-snap-type: y mandatory; }
   .h610 .shakes .after { padding-top: 10px; }
 }
 /* Stacked, only the first bay has the bar over it */
-html:not(.walk) .bay:not(.b-sign) { padding-top: 44px; scroll-margin-top: var(--topbar); }
-@media (max-aspect-ratio: 1/1) { html:not(.walk) .bay:is(.b-in, .b-room) { padding-top: 0; } html:not(.walk) .bay { min-height: 0; } html:not(.walk) .bay.b-sign { min-height: 100svh; } }
+html:not(.walk, .paged) .bay:not(.b-sign) { padding-top: 44px; scroll-margin-top: var(--topbar); }
+@media (max-aspect-ratio: 1/1) { html:not(.walk, .paged) .bay:is(.b-in, .b-room) { padding-top: 0; } html:not(.walk, .paged) .bay { min-height: 0; } html:not(.walk, .paged) .bay.b-sign { min-height: 100svh; } }
 /* Wide but shallow: a phone on its side, a short window */
 @media (min-aspect-ratio: 1/1) and (max-height: 820px) { .walk .cue { display: none; } .b-sign { --title-h: 134px; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 700px) {
@@ -354,7 +380,7 @@ html:not(.walk) .bay:not(.b-sign) { padding-top: 44px; scroll-margin-top: var(--
   .b-nati blockquote { font-size: 1.2rem; padding-top: 8px; }
   .shakes .after { padding: 6px 0 0; }
   .shakes .after p { font-size: 1rem; line-height: 1.25; }
-  html:not(.walk) .bay:not(.b-sign) { padding-top: 30px; padding-bottom: 30px; }
+  html:not(.walk, .paged) .bay:not(.b-sign) { padding-top: 30px; padding-bottom: 30px; }
   .title { gap: 6px; }
   .tagline { font-size: 1.15rem; }
 }
@@ -647,9 +673,14 @@ html.locked { overflow: hidden; }
 /* Easter egg: tap NATI’S five times in a second (assets/js/lily.js) */
 /* the photograph of Nati steps out while the drawn one is up */
 html:not(.arrive) :is(.hero-nati, .hero-crates) img { transition: transform 0.6s var(--ease); }
+html:not(.arrive) :is(.hero-nati, .hero-crates)::before { transition: opacity 0.4s; }
 .b-sign:has(.egg.is-up) :is(.hero-nati, .hero-crates) img { transform: translateY(112%); }
+.b-sign:has(.egg.is-up) :is(.hero-nati, .hero-crates)::before { opacity: 0; }
 .egg { position: absolute; z-index: 8; left: 50%; bottom: 0; width: min(560px, 98vw); aspect-ratio: 520 / 300; transform: translateX(-50%); pointer-events: none; visibility: hidden; }
 .egg__scene { display: block; width: 100%; height: 100%; overflow: hidden; }
+/* On a phone they stand on the edge you can see, and carry on down behind the toolbar */
+.paged .egg { bottom: var(--under); }
+.paged .egg__scene { overflow: visible; }
 .lily__eye, .lily__ear { transform-box: fill-box; }
 .lily__eye { transform-origin: 50% 50%; }
 .lily__ear--r { transform-origin: 40% 100%; }
@@ -668,6 +699,7 @@ html.arrive .top, html.arrive .seeds { opacity: 0; }
 html.arrive .b-sign::after { content: ""; position: absolute; inset: 0; z-index: 9; background: var(--paper); pointer-events: none; }
 html.arrive .b-sign .wordmark { opacity: 0; letter-spacing: 0.09em; }
 html.arrive .b-sign .title > * { opacity: 0; transform: translateY(14px); }
+html.arrive :is(.hero-nati, .hero-crates)::before { opacity: 0; }
 html.arrive .hero-nati img { opacity: 0; transform: translateY(9%); }
 html.arrive .hero-crates img { opacity: 0; transform: translate(-9%, 5%); }
 html.arrive body.inner main { opacity: 0; }
@@ -676,6 +708,7 @@ html.arrive.in .top { opacity: 1; transition: opacity 1s ease 1s, background-col
 html.arrive.in .seeds { opacity: 1; transition: opacity 1.6s ease 1.2s; }
 html.arrive.in .b-sign::after { opacity: 0; transition: opacity 1s ease; }
 html.arrive.in .b-sign .wordmark { opacity: 1; letter-spacing: 0.02em; transition: opacity 1.1s ease 0.35s, letter-spacing 1.7s var(--ease) 0.3s; }
+html.arrive.in :is(.hero-nati, .hero-crates)::before { opacity: 1; transition: opacity 1.2s ease 1.2s; }
 html.arrive.in .hero-nati img { opacity: 1; transform: none; transition: opacity 0.8s ease 0.55s, transform 1.5s var(--ease) 0.5s; }
 html.arrive.in .hero-crates img { opacity: 1; transform: none; transition: opacity 0.7s ease 0.85s, transform 1.4s var(--ease) 0.8s; }
 html.arrive.in .b-sign .title > * { opacity: 1; transform: none; transition: opacity 0.9s ease 1.1s, transform 1.1s var(--ease) 1.1s; }

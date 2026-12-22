@@ -303,6 +303,11 @@ So this version keeps the walls and makes them the whole thing.
 - **Sakura's devices, in Nati's terms.** The petals are pomegranate seeds, from the logo. The seal is the pomegranate.
 - **Pacing.** Never stop halfway, never overshoot, never need two gestures. The scroll engine was written again
   from nothing: one spring moves everything, so presses, swipes and links can't pull against each other.
+- **On a phone the walk runs downwards.** It first ran sideways there too, inside a stage pinned to the screen. Safari 26
+  won't draw pinned things behind its floating toolbar, so it cut every slide short and filled in the last centimetre with
+  the page's cream (Apple developer forums, thread 800798). Easing the layout into the gap as the toolbar left made it
+  stutter and didn't cure it. The bays are now plain page content that the browser scrolls and snaps, one a swipe, and
+  the pictures still slide along the wall into place as each one arrives.
 - **Upright screens get their own layout,** whole things above their words, cropped things rising from the floor, each
   sized from the room the words leave, so nothing overlaps at any phone size. If a screen is too short, the bays stack.
 - **The menu is the blackboard,** with Nati standing behind it.

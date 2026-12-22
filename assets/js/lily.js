@@ -83,8 +83,8 @@
   egg.setAttribute("aria-hidden", "true");
   egg.innerHTML = `
     <svg viewBox="0 0 520 300" class="egg__scene">
-      <g class="egg__lily"><svg x="20" y="135" width="176" height="165" viewBox="0 0 160 150">${lily}</svg></g>
-      <g class="egg__nati">${nati}</g>
+      <g class="egg__lily"><path d="M53 299 H163 V520 H53 Z" fill="#eceae6"/><svg x="20" y="135" width="176" height="165" viewBox="0 0 160 150">${lily}</svg></g>
+      <g class="egg__nati"><path d="M286 299 H492 V540 H286 Z" fill="#26221f"/>${nati}</g>
       <path class="egg__heart" d="M150 150 C 150 142 160 140 163 147 C 166 140 176 142 176 150 C 176 158 166 162 163 167 C 160 162 150 158 150 150 Z" fill="#d77486" opacity="0"/>
     </svg>
     <span class="egg__woof">woof!</span>`;
@@ -93,9 +93,11 @@
   const q = (s) => egg.querySelector(s);
   const qa = (s) => egg.querySelectorAll(s);
   const woof = q(".egg__woof");
+  // how far down is out of sight: further on a phone, where the page shows behind the toolbar too
+  const deep = document.documentElement.classList.contains("paged") ? 200 : 0;
   gsap.set(egg, { autoAlpha: 0 });
-  gsap.set(q(".egg__lily"), { y: 175 });
-  gsap.set(q(".egg__nati"), { y: 240 });
+  gsap.set(q(".egg__lily"), { y: 175 + deep });
+  gsap.set(q(".egg__nati"), { y: 240 + deep });
   gsap.set(q(".nati__arm"), { rotation: -48, svgOrigin: "326 246" });
 
   const tl = gsap.timeline({ paused: true, onComplete: () => { gsap.set(egg, { autoAlpha: 0 }); egg.classList.remove("is-up"); } });
@@ -127,8 +129,8 @@
     .to(q(".egg__lily"), { x: 0, y: 0, duration: 0.4, ease: "power2.inOut" }, 3.1)
     .to(q(".nati__arm"), { x: 0, y: 0, rotation: -48, duration: 0.6, ease: "power2.in" }, 3.2)
     // and back down, five seconds after she came up
-    .to(q(".egg__nati"), { y: 240, duration: 0.5, ease: "power2.in" }, 5.0)
-    .to(q(".egg__lily"), { y: 175, duration: 0.42, ease: "power2.in" }, 5.15)
+    .to(q(".egg__nati"), { y: 240 + deep, duration: 0.5, ease: "power2.in" }, 5.0)
+    .to(q(".egg__lily"), { y: 175 + deep, duration: 0.42, ease: "power2.in" }, 5.15)
     .set(qa(".lily__eye"), { opacity: 1 }).set(q(".lily__happy"), { opacity: 0 })
     .set(qa(".lily__look"), { x: 0 }).set(q(".nati__head"), { rotation: 0 })
     .set(q(".nati__meat"), { scale: 1 }).set(q(".nati__shine"), { opacity: 1 });
@@ -142,7 +144,7 @@
     setTimeout(() => {
       gsap.set(egg, { autoAlpha: 0 });
       woof.classList.remove("is-up");
-      gsap.set(q(".egg__lily"), { y: 175 }); gsap.set(q(".egg__nati"), { y: 240 }); gsap.set(q(".nati__arm"), { rotation: -48 });
+      gsap.set(q(".egg__lily"), { y: 175 + deep }); gsap.set(q(".egg__nati"), { y: 240 + deep }); gsap.set(q(".nati__arm"), { rotation: -48 });
     }, 5000);
   };
 

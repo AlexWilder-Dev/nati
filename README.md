@@ -31,23 +31,32 @@ After the last stop the page scrolls on normally into opening hours, directions 
 shop pages. Names are in the sign’s wide capitals (`.sign-type`), with an italic serif under them (`.under`). Words
 sit on a wall, never on a photograph.
 
-**Moving.** One wheel, trackpad or finger gesture walks exactly one stop, however hard, up-and-down or sideways. All
+**Moving.** One wheel or trackpad gesture walks exactly one stop, however hard, up-and-down or sideways. All
 four arrow keys, Page Up/Down and space do the same; held down, they keep walking. Home and End go to either end, and
 tabbing to a link walks to its bay. It never rests between two stops. It’s all in `assets/js/story.js`: the page’s own
 scroll position is the place on the wall, and one spring does all the moving, so a new press bends the walk instead of
 restarting it.
 
-**On phones** up-and-down swipes are left to the browser, caught at one stop a swipe by CSS scroll snapping
-(`html.snapping`). Safari and Chrome only tuck their toolbars away when a finger scrolls the page itself, so nothing may
-call `preventDefault` on those touches or move the page for them. When the toolbar goes, `--under` drops to nothing and
-the bay on screen eases out into the space. Sideways swipes are still handled in `story.js`.
+**On a touch screen** the wall runs down the page instead of along it (`html.paged`). The bays are ordinary page
+content, the browser does all the scrolling, and CSS scroll snapping catches one bay a swipe. No script runs while you
+scroll. This is what Safari needs, and it is easy to break, so three rules:
 
-**Layout.** `.s-walk` is as tall as the walk is long, its `.stage` is sticky, and the `.track` of `.bay`s slides
-sideways. Set `--bays` on `.s-walk` to the number of bays. Anything with `data-depth` passes faster than the wall and
+- **Pin nothing across the foot of the screen.** Since iOS 26 Safari’s toolbars float over the page, but it won’t draw
+  anything `fixed` or `sticky` underneath them. It cuts it off and paints a flat strip in the page’s background colour.
+- **Let nothing change size when the toolbars come and go.** No `vh`, `dvh` or `resize` handling in the bays, only
+  `svh` and `lvh`, which hold still. Words keep to `100svh`; walls and pictures run on down behind the toolbar, and
+  `--under` is how far that is. iOS can show more of the page than `100lvh` covers, so `story.js` sets `--bay` there once.
+- **Keep it cheap to draw.** The soft shadows are small pictures blurred beforehand (`assets/img/cut/shadow/`), not
+  `drop-shadow` filters, and the seeds are a few small layers in each bay (`.fall`), not a canvas over the page.
+
+`scripts/check-live.mjs` checks the first two after every deploy.
+
+**Layout.** With a mouse, `.s-walk` is as tall as the walk is long, its `.stage` is sticky, and the `.track` of `.bay`s
+slides sideways. Set `--bays` on `.s-walk` to the number of bays. Anything with `data-depth` passes faster than the wall and
 `data-turn` tilts it. On upright screens each bay is a column: `.rise` puts the words first and lets the picture rise
 from the floor.
 
-**When it stacks.** Without JavaScript, with reduced motion, or on a screen too short for every bay’s words to fit
+**When it stacks.** Without JavaScript, with a mouse and reduced motion, or on a screen too short for every bay’s words to fit
 (most phones held sideways), the bays stack down the page and scroll as normal. Nothing is ever cut off.
 
 | URL | File | |
@@ -163,7 +172,8 @@ npm ci && node scripts/check-live.mjs http://localhost:8000/
 ```
 
 `check-live.mjs` walks the story stop by stop on a phone and a desktop, checks that every stop shows
-something new, that each arrow key moves exactly one, and that a finger on a phone scrolls the page itself, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
+something new, that each arrow key moves exactly one, and that on a phone a finger scrolls the page itself with nothing
+pinned across the foot of the screen, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
 
 ## Deploy
 

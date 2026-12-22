@@ -11,6 +11,12 @@ const failures = []
 // GitHub Pages sometimes answers 502/503/504 for a moment just after a deploy. Those files are asked for
 // again at the end, and only fail the check if they still don't load. A 404 fails straight away.
 const flaky = new Map()
+// where the page comes to rest
+const rest = async (page) => {
+  let y = -1
+  for (let i = 0, was = -2; i < 30 && y !== was; i++) { was = y; await page.waitForTimeout(300); y = await page.evaluate(() => window.scrollY) }
+  return y
+}
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 
 for (const phone of [true, false]) {
@@ -51,7 +57,7 @@ for (const phone of [true, false]) {
     for (const [key, want] of [['ArrowRight', 3], ['ArrowDown', 4], ['ArrowUp', 3], ['ArrowLeft', 2]]) {
       await page.keyboard.press(key)
       await page.waitForFunction(() => !window.__walk.moving(), null, { timeout: 8000 }).catch(() => {})
-      const y = await page.evaluate(() => window.scrollY)
+      const y = await rest(page)
       const ok = Math.abs(y - stops[want]) < 2
       console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} ${key} to stop ${want}`)
       if (!ok) failures.push(`${label}: ${key} landed at ${Math.round(y)}px, not stop ${want} (${Math.round(stops[want])}px)`)
@@ -59,6 +65,8 @@ for (const phone of [true, false]) {
   }
 
   // On a phone a swipe must scroll the page itself (or the browser's toolbar never tucks away), one stop a time.
+  // Nothing may be pinned across the foot of the screen (Safari would paint a flat strip there instead of the
+  // page), and the page must keep its shape when the toolbars come and go (or every toggle costs a stutter).
   if (phone && stops.length > 4) {
     await page.evaluate(() => {
       window.__walk.stand(2)
@@ -70,12 +78,22 @@ for (const phone of [true, false]) {
     await send('touchStart', 700)
     for (let y = 620; y >= 180; y -= 80) { await send('touchMove', y); await page.waitForTimeout(10) }
     await send('touchEnd', null)
-    let y = -1
-    for (let i = 0, was = -2; i < 30 && y !== was; i++) { was = y; await page.waitForTimeout(300); y = await page.evaluate(() => window.scrollY) }
+    const y = await rest(page)
     const blocked = await page.evaluate(() => window.__blocked)
     const ok = Math.abs(y - stops[3]) < 2 && !blocked
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} swipe to stop 3, ${blocked} touches blocked`)
     if (!ok) failures.push(`${label}: a swipe from stop 2 ended at ${Math.round(y)}px, not stop 3 (${Math.round(stops[3])}px), with ${blocked} touches blocked`)
+
+    const pinned = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((el) => {
+      if (!['fixed', 'sticky'].includes(getComputedStyle(el).position)) return false
+      const b = el.getBoundingClientRect()
+      return b.width >= innerWidth * 0.8 && b.bottom > innerHeight - 8 && b.top < innerHeight
+    }).map((el) => el.className || el.tagName))
+    console.log(`${pinned.length ? 'FAIL' : 'ok  '} ${label} nothing pinned across the foot of the screen${pinned.length ? `: ${pinned.join(', ')}` : ''}`)
+    if (pinned.length) failures.push(`${label}: pinned across the foot of the screen, so Safari will paint a strip there: ${pinned.join(', ')}`)
+    const live = await page.evaluate(async () => (await (await fetch('assets/css/site.css')).text()).replace(/\/\*[\s\S]*?\*\//g, '').match(/[^;{}]*\d(dvh|dvb|dvmin|dvmax)\b[^;}]*/g) || [])
+    console.log(`${live.length ? 'FAIL' : 'ok  '} ${label} no size follows the toolbars${live.length ? `: ${live.join(' | ')}` : ''}`)
+    if (live.length) failures.push(`${label}: sizes that change as the toolbars come and go: ${live.join(' | ')}`)
   }
 
   // The menu.
