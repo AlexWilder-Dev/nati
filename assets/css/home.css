@@ -27,6 +27,8 @@
   --caps: "Josefin Sans", "Futura", "Century Gothic", system-ui, sans-serif;
   --gutter: max(5vw, 20px);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fold: 100%;           /* where the words' part of a scene ends */
+  --foot: 0.96;           /* and how dark a photograph is by there, on phones */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -108,6 +110,8 @@ h1, h2, h3, p, blockquote, figure { margin: 0; }
 
 /* ---------- Pomegranate seeds drifting through the story ---------- */
 .seeds { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; z-index: 30; pointer-events: none; }
+/* pinned to the screen, so on a touch screen it stops short of Safari's toolbar; the seeds fade out before it (common.js) */
+@media (hover: none) and (pointer: coarse) { .seeds { height: calc(100svh - 24px); } }
 html:not(.motion) .seeds { display: none; }
 
 /* ---------- Scenes ---------- */
@@ -115,6 +119,11 @@ html:not(.motion) .seeds { display: none; }
 .stage { position: relative; min-height: 100svh; overflow: hidden; display: grid; background: var(--night); color: var(--cream); }
 .motion .pinned { height: var(--len, 300vh); }
 .motion .pinned .stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
+/* On a touch screen (story.js adds .held) the stage isn't pinned. It's page content that runs on down behind Safari's
+   toolbar to the edge of the glass, and story.js moves it to keep it still. Words keep to the screen above
+   the toolbar, --fold tall. All of these heights hold still when the toolbars come and go: use nothing else here. */
+.held { --glass: 100lvh; --fold: 100svh; --foot: 1; }
+.held .pinned .stage { position: relative; height: var(--glass); grid-template-rows: var(--fold); will-change: transform; }
 .layer { position: absolute; inset: 0; }
 .shot { overflow: hidden; }
 .shot picture, .shot .frame { display: block; width: 100%; height: 100%; }
@@ -138,8 +147,15 @@ html:not(.motion) .seeds { display: none; }
 .scrim-right { z-index: 2; background: linear-gradient(270deg, rgba(20, 15, 13, 0.86) 0%, rgba(20, 15, 13, 0.62) 32%, rgba(20, 15, 13, 0.1) 66%, rgba(20, 15, 13, 0) 100%); }
 .vignette { z-index: 2; background: radial-gradient(ellipse at 50% 45%, rgba(20, 15, 13, 0.25) 0%, rgba(20, 15, 13, 0.72) 70%, rgba(20, 15, 13, 0.9) 100%); }
 @media (max-width: 860px) {
-  .scrim-left, .scrim-right { background: linear-gradient(180deg, rgba(20, 15, 13, 0.05) 0%, rgba(20, 15, 13, 0.14) 26%, rgba(20, 15, 13, 0.7) 50%, rgba(20, 15, 13, 0.9) 72%, rgba(20, 15, 13, 0.96) 100%); }
+  .scrim-left, .scrim-right { background: linear-gradient(180deg, rgba(20, 15, 13, 0.05) 0%, rgba(20, 15, 13, 0.14) calc(var(--fold) * 0.26), rgba(20, 15, 13, 0.7) calc(var(--fold) * 0.5), rgba(20, 15, 13, 0.9) calc(var(--fold) * 0.72), rgba(20, 15, 13, var(--foot)) var(--fold)); }
   .copy.side, .copy.side.right { align-self: end; justify-self: stretch; padding: 0 var(--gutter) 44px; }
+  /* the smallest iPhones, with Safari's toolbars showing */
+  .short .copy.side { padding-bottom: 20px; }
+  .short .side .beat { gap: 11px; }
+  .short .side .say { font-size: 2.35rem; }
+  .short .side .note { font-size: 1.08rem; line-height: 1.36; }
+  .short .side .list { margin-top: 0; }
+  .short .side .list li { padding: 5px 0; font-size: 1.1rem; }
 }
 
 /* Lists set like the chalkboard, in type */
@@ -156,7 +172,7 @@ html:not(.motion) .seeds { display: none; }
 /* 1. Opening: the shopfront, then through the window */
 .s-open .stage { background: var(--paper); }
 .s-open .in { opacity: 0; }
-.s-open .veil { z-index: 2; background: radial-gradient(ellipse 50% 44% at 50% 48%, rgba(246, 214, 220, 0.78) 0%, rgba(232, 168, 180, 0.5) 42%, rgba(215, 116, 134, 0.18) 72%, rgba(215, 116, 134, 0) 100%); }
+.s-open .veil { z-index: 2; background: radial-gradient(ellipse 50% calc(var(--fold) * 0.44) at 50% calc(var(--fold) * 0.48), rgba(246, 214, 220, 0.78) 0%, rgba(232, 168, 180, 0.5) 42%, rgba(215, 116, 134, 0.18) 72%, rgba(215, 116, 134, 0) 100%); }
 .s-open .title .wordmark, .s-open .title .tagline, .s-open .title .kicker { text-shadow: 0 0 18px rgba(248, 226, 230, 0.85), 0 0 46px rgba(238, 190, 199, 0.55); }
 .s-open .copy { place-self: stretch; align-content: center; padding: 110px var(--gutter) 70px; color: var(--ink); }
 .s-open .title { justify-self: center; align-items: center; text-align: center; }
@@ -175,7 +191,7 @@ html:not(.motion) .seeds { display: none; }
 .facts li + li::before { content: "·"; margin-right: 22px; opacity: 0.6; }
 .s-open .shade { z-index: 2; background: linear-gradient(90deg, rgba(20, 15, 13, 0.84) 0%, rgba(20, 15, 13, 0.58) 34%, rgba(20, 15, 13, 0.12) 68%, rgba(20, 15, 13, 0.05) 100%); opacity: 0; }
 @media (max-width: 860px) {
-  .s-open .shade { background: linear-gradient(180deg, rgba(20, 15, 13, 0.05) 0%, rgba(20, 15, 13, 0.2) 30%, rgba(20, 15, 13, 0.76) 58%, rgba(20, 15, 13, 0.94) 100%); }
+  .s-open .shade { background: linear-gradient(180deg, rgba(20, 15, 13, 0.05) 0%, rgba(20, 15, 13, 0.2) calc(var(--fold) * 0.3), rgba(20, 15, 13, 0.76) calc(var(--fold) * 0.58), rgba(20, 15, 13, 0.94) var(--fold)); }
   .s-open .b1 { align-self: end; padding-bottom: 10px; }
   .s-open .title .kicker { font-size: 0.64rem; letter-spacing: 0.24em; }
 }
@@ -192,6 +208,7 @@ html:not(.motion) .cam2, html:not(.motion) .wall { display: none; }
 
 /* The food, on paper */
 .counter { position: relative; padding: clamp(110px, 14vw, 190px) var(--gutter) clamp(80px, 10vw, 140px); max-width: 1320px; margin: 0 auto; }
+.held .counter { padding-bottom: calc(clamp(80px, 10vw, 140px) + var(--glass) - var(--fold)); }
 .chapter { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; margin-bottom: clamp(70px, 9vw, 130px); }
 .chapter-title { font: 300 clamp(2.8rem, 6vw, 5.6rem)/1.02 var(--serif); letter-spacing: -0.01em; }
 .chapter-title em { font-style: italic; }
@@ -215,13 +232,6 @@ html:not(.motion) .cam2, html:not(.motion) .wall { display: none; }
   .card-photo { max-width: 480px; }
   .card.flip .card-photo { aspect-ratio: 7 / 4; }
   .card.flip .card-photo picture, .card.flip .card-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
-}
-
-/* iPhones: Safari fills the strip behind its floating toolbar with the page's own colour, so on a touch
-   screen that's the dark of the scenes, and the food section brings its own paper. */
-@media (hover: none) and (pointer: coarse) {
-  body.home { background: var(--night); }
-  .counter { background: var(--paper) var(--grain); max-width: none; padding-inline: max(var(--gutter), calc(50vw - 660px + var(--gutter))); }
 }
 
 /* Visit: practical close, in normal flow */
@@ -277,6 +287,8 @@ html:not(.motion) .s-open .b1 .facts { text-shadow: none; }
 .s-open .wordmark { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .egg { position: absolute; z-index: 6; left: 50%; bottom: 0; width: min(560px, 98vw); aspect-ratio: 520 / 300; transform: translateX(-50%); pointer-events: none; visibility: hidden; }
 .egg__scene { display: block; width: 100%; height: 100%; overflow: hidden; }
+.held .egg { bottom: calc(var(--glass) - var(--fold)); }
+.held .egg__scene, .held .egg__scene svg { overflow: visible; }
 .lily__eye, .lily__ear { transform-box: fill-box; }
 .lily__eye { transform-origin: 50% 50%; }
 .lily__ear--r { transform-origin: 40% 100%; }

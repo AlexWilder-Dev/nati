@@ -13,6 +13,7 @@
   // Lily, as drawn on Archie's and Baring, with a few extras: eyes that can look at the chicken,
   // a mouth that opens to bite, and happy eyes for afterwards.
   const lily = `
+    <path d="M30 149 H130 V330 H30 Z" fill="#eceae6"/>
     <path d="M30 150 Q26 118 44 104 L116 104 Q134 118 130 150 Z" fill="#eceae6"/>
     <g class="lily__ear lily__ear--l"><path d="M38 70 Q34 34 48 14 Q62 26 72 50 Z" fill="#596070"/><path d="M45 60 Q44 38 50 26 Q58 36 64 52 Z" fill="#f2c9c0"/></g>
     <g class="lily__ear lily__ear--r"><path d="M122 70 Q126 34 112 14 Q98 26 88 50 Z" fill="#596070"/><path d="M115 60 Q116 38 110 26 Q102 36 96 52 Z" fill="#f2c9c0"/></g>
@@ -36,6 +37,7 @@
   // nose and big grin, smiling eyes, a shadow of stubble, and his black chef's jacket over a white
   // shirt collar. His arm is its own group so it can reach.
   const nati = `
+    <path d="M286 299 H492 V560 H286 Z" fill="#26221f"/>
     <path d="M286 300 C 288 258 304 232 344 224 L 432 224 C 472 232 490 258 492 300 Z" fill="#26221f"/>
     <path d="M396 252 Q 400 276 396 300" stroke="#141110" stroke-width="2" fill="none"/>
     <g fill="#cfc9c0"><circle cx="410" cy="262" r="2.6"/><circle cx="410" cy="284" r="2.6"/><circle cx="440" cy="262" r="2.6"/><circle cx="440" cy="284" r="2.6"/></g>
@@ -92,10 +94,13 @@
 
   const q = (s) => egg.querySelector(s);
   const qa = (s) => egg.querySelectorAll(s);
+  // Out of sight is further down on a phone, where the scene runs on behind the toolbar (.held, story.js).
+  const deep = document.documentElement.classList.contains("held") ? 210 : 0;
+  const LOW = { lily: 175 + deep, nati: 240 + deep };
   const woof = q(".egg__woof");
   gsap.set(egg, { autoAlpha: 0 });
-  gsap.set(q(".egg__lily"), { y: 175 });
-  gsap.set(q(".egg__nati"), { y: 240 });
+  gsap.set(q(".egg__lily"), { y: LOW.lily });
+  gsap.set(q(".egg__nati"), { y: LOW.nati });
   gsap.set(q(".nati__arm"), { rotation: -48, svgOrigin: "326 246" });
 
   const tl = gsap.timeline({ paused: true, onComplete: () => { gsap.set(egg, { autoAlpha: 0 }); egg.classList.remove("is-up"); } });
@@ -127,8 +132,8 @@
     .to(q(".egg__lily"), { x: 0, y: 0, duration: 0.4, ease: "power2.inOut" }, 3.1)
     .to(q(".nati__arm"), { x: 0, y: 0, rotation: -48, duration: 0.6, ease: "power2.in" }, 3.2)
     // and back down, five seconds after she came up
-    .to(q(".egg__nati"), { y: 240, duration: 0.5, ease: "power2.in" }, 5.0)
-    .to(q(".egg__lily"), { y: 175, duration: 0.42, ease: "power2.in" }, 5.15)
+    .to(q(".egg__nati"), { y: LOW.nati, duration: 0.5, ease: "power2.in" }, 5.0)
+    .to(q(".egg__lily"), { y: LOW.lily, duration: 0.42, ease: "power2.in" }, 5.15)
     .set(qa(".lily__eye"), { opacity: 1 }).set(q(".lily__happy"), { opacity: 0 })
     .set(qa(".lily__look"), { x: 0 }).set(q(".nati__head"), { rotation: 0 })
     .set(q(".nati__meat"), { scale: 1 }).set(q(".nati__shine"), { opacity: 1 });
@@ -142,7 +147,7 @@
     setTimeout(() => {
       gsap.set(egg, { autoAlpha: 0 });
       woof.classList.remove("is-up");
-      gsap.set(q(".egg__lily"), { y: 175 }); gsap.set(q(".egg__nati"), { y: 240 }); gsap.set(q(".nati__arm"), { rotation: -48 });
+      gsap.set(q(".egg__lily"), { y: LOW.lily }); gsap.set(q(".egg__nati"), { y: LOW.nati }); gsap.set(q(".nati__arm"), { rotation: -48 });
     }, 5000);
   };
 

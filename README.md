@@ -42,9 +42,16 @@ words are in the HTML.
 **Its own look.** The home page is styled by `assets/css/home.css`; the menu and the shop, on their painted walls, by
 `assets/css/site.css`. Neither file affects the other’s pages.
 
-**On iPhones.** Each scene is pinned to the screen while its camera moves. Since iOS 26, Safari won’t draw anything
-pinned behind its floating toolbar and fills that strip with the page’s own colour, so on touch screens `home.css`
-makes that colour the dark of the scenes.
+**On iPhones.** Since iOS 26, Safari’s toolbar floats over the page, which shows behind it to the edge of the glass.
+Anything pinned to the screen (`sticky` or `fixed`) stops above the toolbar and leaves a flat strip. So on touch screens
+(`.held`, set by `story.js`) the scenes aren’t pinned. Each is ordinary page content as tall as the glass, and `hold()`
+moves it down by exactly as far as the page has scrolled, in the same frame, so it stands still. With a mouse the scenes
+are sticky, as they always were. Three rules keep it working:
+
+- **Pin nothing across the foot of the screen.** The seeds’ canvas stops short of it, and they fade out first.
+- **Let nothing change size when the toolbars come and go.** Use `svh`, `lvh`, `--fold` (the screen above the toolbar,
+  where the words sit) and `--glass` (all of it). No `dvh`, no `window.innerHeight` and no height media queries.
+- **Inside the story, only the script scrolls.** A swipe is either the story’s or, below the close, an ordinary scroll.
 
 | URL | File | |
 | --- | --- | --- |
@@ -159,7 +166,7 @@ npm ci && node scripts/check-live.mjs http://localhost:8000/
 ```
 
 `check-live.mjs` walks the story stop by stop on a phone and a desktop, checks that every stop shows its words and
-that an arrow key moves exactly one, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
+that an arrow key moves exactly one, and that on the phone nothing is pinned across the foot of the screen, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
 
 ## Deploy
 

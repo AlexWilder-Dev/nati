@@ -1,5 +1,5 @@
 // After each deploy: walk the story on a phone and a desktop, stop by stop, try the arrow keys,
-// then the menu and the shop (add, choose a time, pay, finish a demo order). Fails if a stop
+// check nothing on the phone is pinned where Safari's toolbar floats, then the menu and the shop (add, choose a time, pay, finish a demo order). Fails if a stop
 // shows no words, a script errors, or a file on the site 404s.
 // Usage: node scripts/check-live.mjs https://alexwilder-dev.github.io/nati/
 // Locally, point it at any Chromium: CHROMIUM_PATH=/path/to/chrome node scripts/check-live.mjs URL
@@ -48,6 +48,18 @@ for (const phone of [true, false]) {
     })
     console.log(`${words.length ? 'ok  ' : 'FAIL'} ${label} stop ${i}: ${words.slice(0, 2).join(' | ') || '(nothing)'}`)
     if (!words.length) failures.push(`${label}: stop ${i} shows no words`)
+    if (!phone) continue
+    // Safari leaves a flat strip under anything pinned across the foot of the screen (README, "On iPhones").
+    const wrong = await page.evaluate(() => {
+      const name = (el) => el.className?.baseVal ?? el.className ?? el.tagName
+      const pinned = [...document.querySelectorAll('body *')].filter((el) => ['fixed', 'sticky'].includes(getComputedStyle(el).position) && el.getBoundingClientRect().bottom >= innerHeight - 1).map((el) => `.${name(el)} is pinned across the foot of the screen`)
+      const loose = [...document.querySelectorAll('.pinned')].filter((el) => {
+        const r = el.getBoundingClientRect(), s = el.querySelector('.stage').getBoundingClientRect()
+        return r.top <= 0 && r.bottom - s.height >= 0 && (Math.abs(s.top) > 1 || s.bottom < innerHeight)
+      }).map((el) => `.${name(el)} isn't holding still`)
+      return [...pinned, ...loose]
+    })
+    for (const w of wrong) { console.log(`FAIL ${label} stop ${i}: ${w}`); failures.push(`${label}: stop ${i}: ${w}`) }
   }
   if (stops.length > 4) {
     await stand(stops[2])

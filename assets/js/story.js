@@ -13,12 +13,61 @@
     root.classList.add("motion");
     gsap.registerPlugin(ScrollTrigger);
 
+    // ---------- The screen ----------
+    // With a mouse, a scene holds still because its stage is sticky. On a touch screen that leaves a flat strip
+    // at the foot of an iPhone: since iOS 26 Safari shows the page behind its floating toolbar, all the way to the
+    // edge of the glass, but not anything pinned to the screen. So there (.held) each stage is ordinary page
+    // content, as tall as the glass, and hold() moves it down by exactly as far as the page has scrolled. It's
+    // steady because inside the story only this script scrolls the page, and it does both in the same frame.
+    // Nothing here depends on the window's height, which changes whenever the toolbars come and go.
+    const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
+    const pageTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+    const stageOf = (el) => el.querySelector(".stage");
+    const travel = (el) => el.offsetHeight - stageOf(el).offsetHeight; // how far a scene scrolls while held
+    const seeThrough = CSS.supports("-webkit-touch-callout", "none") && CSS.supports("animation-timeline", "scroll()"); // Safari 26 on
+    // w, h: the screen with the toolbars showing, which the words and the camera are composed to.
+    // full: all of it, down to the edge of the glass.
+    const view = { w: 0, h: 0, full: 0 };
+    const look = () => {
+      view.w = window.innerWidth;
+      view.h = view.full = window.innerHeight;
+      if (!touch) return;
+      const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height), up = view.w < window.innerHeight;
+      const whole = seeThrough && Math.abs(root.clientWidth - (up ? short : long)) < 2; // not a split screen
+      // the glass runs further than 100lvh; upright, the page never starts less than 40px down it
+      if (whole) root.style.setProperty("--glass", `${(up ? long : short) - (up ? 40 : 0)}px`); else root.style.removeProperty("--glass");
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.cssText = "position:absolute;top:0;width:0;height:100svh;visibility:hidden";
+      view.h = probe.offsetHeight;
+      probe.remove();
+      root.classList.toggle("short", view.h < 620); // not a media query: those change with the toolbars
+      view.full = Math.max(view.h, document.querySelector(".stage").offsetHeight);
+    };
+    if (touch) root.classList.add("held");
+    look();
+    const held = touch ? [...document.querySelectorAll(".pinned")].map((el) => ({ el, stage: stageOf(el), top: 0, len: 0, at: 0 })) : [];
+    const hold = () => {
+      const y = window.scrollY;
+      for (const p of held) {
+        const at = Math.min(p.len, Math.max(0, y - p.top));
+        if (at !== p.at) p.stage.style.transform = `translate3d(0, ${(p.at = at)}px, 0)`;
+      }
+    };
+    const measureHeld = () => { for (const p of held) { p.top = pageTop(p.el); p.len = travel(p.el); } hold(); };
+    if (touch) {
+      measureHeld();
+      ScrollTrigger.addEventListener("refresh", measureHeld);
+      window.addEventListener("scroll", hold, { passive: true });
+      new ResizeObserver(measureHeld).observe(document.querySelector("main")); // a late font or picture moves the scenes below it
+    }
+
     // Smooth scrolling on GSAP's clock, so scroll and animation never disagree.
     let lenis = null;
     let guard = () => true; // the pacing below decides what each wheel or touch movement may do
     if (Lenis) {
       lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, virtualScroll: (data) => guard(data) });
       window.__lenis = lenis;
+      if (touch) lenis.on("scroll", hold);
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000));
       gsap.ticker.lagSmoothing(0);
@@ -39,10 +88,11 @@
     const top = document.querySelector(".top");
     const THEMES = {
       // shade: a soft fall-off behind the bar, so it reads over any photograph
-      light: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0)", shade: "rgba(247, 226, 229, 0.62)" },
-      paper: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0.92)", shade: "rgba(242, 236, 227, 0)" },
-      dark: { fg: "#f4ede3", bg: "rgba(20, 15, 13, 0)", shade: "rgba(20, 15, 13, 0.72)" },
-      night: { fg: "#f4ede3", bg: "rgba(27, 23, 21, 0.94)", shade: "rgba(27, 23, 21, 0)" },
+      // page: the page's own colour, which phones show around the status bar
+      light: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0)", shade: "rgba(247, 226, 229, 0.62)", page: "#dec0bf" },
+      paper: { fg: "#1f1b19", bg: "rgba(242, 236, 227, 0.92)", shade: "rgba(242, 236, 227, 0)", page: "#f2ece3" },
+      dark: { fg: "#f4ede3", bg: "rgba(20, 15, 13, 0)", shade: "rgba(20, 15, 13, 0.72)", page: "#2a211e" },
+      night: { fg: "#f4ede3", bg: "rgba(27, 23, 21, 0.94)", shade: "rgba(27, 23, 21, 0)", page: "#1b1715" },
     };
     let themeNow = "";
     const theme = (name) => {
@@ -50,6 +100,7 @@
       themeNow = name;
       const t = THEMES[name];
       top.classList.toggle("light", name === "light" || name === "paper");
+      if (touch) document.body.style.backgroundColor = t.page;
       gsap.to(root, { "--fg": t.fg, "--top-bg": t.bg, "--top-shade": t.shade, duration: 0.6, overwrite: "auto" });
     };
     theme("light");
@@ -62,7 +113,7 @@
     // are clamped so the photo always covers the screen.
     const frames = [];
     const sizeFrames = () => {
-      const vw = window.innerWidth, vh = window.innerHeight;
+      const { w: vw, h: vh } = view;
       for (const f of frames) {
         const W = Math.max(vw, vh * f.ratio), H = W / f.ratio;
         f.node.style.width = `${W}px`;
@@ -70,21 +121,23 @@
         f.W = W; f.H = H;
       }
     };
-    const shot = (layer, ratio) => {
-      const f = { node: layer.querySelector(":scope > picture, :scope > .frame"), ratio, W: 0, H: 0 };
+    // deep: this one shows behind a phone's toolbar. The others have darkened to nothing by then, so they keep
+    // to the screen above it and their framing stays put.
+    const shot = (layer, ratio, deep = false) => {
+      const f = { node: layer.querySelector(":scope > picture, :scope > .frame"), ratio, deep, W: 0, H: 0 };
       frames.push(f);
       sizeFrames();
       return f;
     };
     const place = (f, k) => {
-      const vw = window.innerWidth, vh = window.innerHeight, narrow = vw < 860;
+      const { w: vw, h: vh } = view, narrow = vw < 860, foot = f.deep || !narrow ? view.full : vh;
       const ax = narrow ? (k.mx ?? 0.5) : (k.ax ?? 0.5);
       const ay = narrow ? (k.my ?? 0.34) : (k.ay ?? 0.5);
-      const s = narrow ? (k.ms ?? k.s) : k.s;
+      const s = Math.max(narrow ? (k.ms ?? k.s) : k.s, foot / f.H);
       const fx = narrow ? (k.mfx ?? k.fx) : k.fx, fy = narrow ? (k.mfy ?? k.fy) : k.fy;
       let x = ax * vw - s * fx * f.W, y = ay * vh - s * fy * f.H;
       x = Math.min(0, Math.max(vw - s * f.W, x));
-      y = Math.min(0, Math.max(vh - s * f.H, y));
+      y = Math.min(0, Math.max(foot - s * f.H, y));
       return { x, y, scale: s };
     };
     const camera = (tl, f, keys, ease = "power1.inOut") => {
@@ -94,7 +147,7 @@
         tl.fromTo(f.node, v(keys[i - 1]), { ...v(keys[i]), duration: keys[i].at - keys[i - 1].at, ease: keys[i].ease || ease, immediateRender: false }, keys[i - 1].at);
       }
     };
-    ScrollTrigger.addEventListener("refreshInit", sizeFrames);
+    ScrollTrigger.addEventListener("refreshInit", () => { look(); sizeFrames(); });
 
     // ---------- Scenes ----------
     // rests: where a scene is meant to be seen at rest (0 → 1 through the scene).
@@ -132,7 +185,7 @@
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
-          trigger: el, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true,
+          trigger: el, start: "top top", end: () => `+=${travel(el)}`, scrub: 0.6, invalidateOnRefresh: true,
           onUpdate: (st) => { showBeats(st.progress, false); theme(themeAt(st.progress)); },
         },
       });
@@ -151,8 +204,8 @@
       beats: [[".title", 0, 0.34], [".b1", 0.66, 1.01]],
       themes: [[0, "light"], [0.6, "dark"]],
     }, (tl, q) => {
-      const out = shot(q(".out"), 1200 / 799);
-      const inside = shot(q(".in"), 765 / 1020);
+      const out = shot(q(".out"), 1200 / 799, true);
+      const inside = shot(q(".in"), 765 / 1020, true);
       camera(tl, out, [
         { at: 0, fx: 0.55, fy: 0.42, s: 1.0, mx: 0.5, my: 0.5 },
         { at: 0.4, fx: 0.56, fy: 0.45, s: 1.55, ms: 1.7, mx: 0.5, my: 0.5 },
@@ -253,13 +306,12 @@
       const QUIET = 240;   // ms without wheel input that ends a gesture
       const SWIPE = 26;    // px a finger must travel before a swipe counts
       let rests = [], freeFrom = Infinity, snapping = false, target = null, timer = 0;
-      const pageTop = (el) => el.getBoundingClientRect().top + window.scrollY;
       const measure = () => {
-        const vh = window.innerHeight, out = [];
+        const vh = view.h, out = [];
         for (const z of zones) {
           if (z.rests) {
-            const t = pageTop(z.el), h = z.el.offsetHeight;
-            for (const p of z.rests) out.push(t + p * (h - vh));
+            const t = pageTop(z.el), len = travel(z.el);
+            for (const p of z.rests) out.push(t + p * len);
           } else {
             const zt = pageTop(z.el);
             for (const t of z.targets) {
@@ -290,9 +342,11 @@
         target = to;
         if (dist < 2) { target = null; return; }
         snapping = true;
-        const duration = Math.min(1.7, Math.max(0.75, (dist / window.innerHeight) * 0.7));
+        const duration = Math.min(1.7, Math.max(0.75, (dist / view.h) * 0.7));
         lenis.scrollTo(to, { duration, easing: ease, force: true, onComplete: () => { snapping = false; target = null; } });
       };
+      // An ordinary scroll takes over from a glide without finishing it, so the glide has to be let go of here.
+      const release = () => { snapping = false; target = null; return true; };
       // The next beat from here in a direction, counting from where a glide is already heading.
       const step = (d) => {
         const from = target ?? lenis.scroll;
@@ -305,7 +359,7 @@
         return y <= freeFrom + 2;
       };
 
-      const g = { last: 0, started: 0, abs: 0, dir: 0, ours: false, touchAcc: 0, touchFired: false };
+      const g = { last: 0, started: 0, abs: 0, dir: 0, ours: false, touchAcc: 0, touchFired: false, free: null, down: false };
       guard = ({ deltaY, event }) => {
         if (!rests.length || !deltaY && !event.type.startsWith("touch")) return true;
         const type = event.type;
@@ -316,7 +370,7 @@
           const now = event.timeStamp || performance.now(), abs = Math.abs(deltaY);
           const fresh = now - g.last > QUIET || d !== g.dir || (abs > 24 && abs > g.abs * 2.2 && now - g.started > 380);
           // The tail of the flick that reached the close still belongs to the story, or it would carry on past it.
-          if (!paced(d) && (fresh || !g.ours)) { g.ours = false; return true; }
+          if (!paced(d) && (fresh || !g.ours)) { g.ours = false; return release(); }
           event.preventDefault();
           g.ours = true;
           g.last = now; g.abs = abs;
@@ -327,11 +381,13 @@
           }
           return false;
         }
-        if (type === "touchstart") { g.touchAcc = 0; g.touchFired = false; return true; }
+        if (type === "touchstart") { g.touchAcc = 0; g.touchFired = false; g.free = null; return true; }
         if (type === "touchmove") {
           g.touchAcc += deltaY;
           const d = Math.sign(g.touchAcc);
-          if (!paced(d || 1) && !g.touchFired) return true;
+          // A swipe is either the story's or an ordinary scroll of the page below it, from its first movement to its last.
+          if (g.free === null && d) g.free = !paced(d);
+          if (g.free ?? !paced(1)) return release();
           if (event.cancelable) event.preventDefault();
           if (!g.touchFired && Math.abs(g.touchAcc) > SWIPE) {
             g.touchFired = true;
@@ -346,17 +402,23 @@
       };
 
       // Anything that moves the page another way (a scrollbar drag, find-in-page) settles on the
-      // nearest beat once it stops.
+      // nearest beat once it stops. A swipe up from the page below stops at the start of the close,
+      // so its momentum can't run back through the story.
+      const settle = () => {
+        const y = window.scrollY;
+        if (snapping || g.down || y >= freeFrom - 2) return;
+        const near = g.free ? freeFrom : rests.reduce((b, r) => (Math.abs(r - y) < Math.abs(b - y) ? r : b), rests[0]);
+        if (Math.abs(near - y) > 2) glideTo(near);
+      };
+      const soon = () => { clearTimeout(timer); timer = setTimeout(settle, 260); };
       window.addEventListener("scroll", () => {
         if (snapping) return;
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          const y = lenis.scroll;
-          if (snapping || y >= freeFrom - 2) return;
-          const near = rests.reduce((b, r) => (Math.abs(r - y) < Math.abs(b - y) ? r : b), rests[0]);
-          if (Math.abs(near - y) > 2) glideTo(near);
-        }, 260);
+        if (g.free && !g.down && window.scrollY < freeFrom - 2) settle(); else soon();
       }, { passive: true });
+      if (touch) {
+        window.addEventListener("touchstart", () => { g.down = true; }, { passive: true });
+        for (const up of ["touchend", "touchcancel"]) window.addEventListener(up, (e) => { g.down = e.touches.length > 0; if (g.free) soon(); }, { passive: true });
+      }
 
       // Keys step one beat at a time through the story; normal scrolling below it.
       window.addEventListener("keydown", (e) => {

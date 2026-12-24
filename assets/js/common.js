@@ -151,10 +151,12 @@
         s.y += s.vy * (1 + boost * 0.35);
         s.a += s.va * (1 + boost * 0.3);
         if (s.y > H + 20 || s.x < -30 || s.x > W + 30) Object.assign(s, make(false), { x: Math.random() * (W + 60) });
+        // on a phone they fade out above the toolbar, where the canvas has to stop
+        const o = touch ? s.o * Math.max(0, Math.min(1, (H - 8 - s.y) / 90)) : s.o;
         ctx.save();
         ctx.translate(s.x, s.y);
         ctx.rotate(s.a);
-        ctx.globalAlpha = s.o;
+        ctx.globalAlpha = o;
         // a seed: a small, slightly pointed drop with a highlight
         ctx.beginPath();
         ctx.moveTo(0, -s.r * 1.35);
@@ -162,7 +164,7 @@
         ctx.bezierCurveTo(-s.r * 0.95, s.r * 0.9, -s.r, -s.r * 0.6, 0, -s.r * 1.35);
         ctx.fillStyle = s.c;
         ctx.fill();
-        ctx.globalAlpha = s.o * 0.55;
+        ctx.globalAlpha = o * 0.55;
         ctx.beginPath();
         ctx.ellipse(-s.r * 0.3, -s.r * 0.25, s.r * 0.22, s.r * 0.42, -0.4, 0, Math.PI * 2);
         ctx.fillStyle = "#fff";

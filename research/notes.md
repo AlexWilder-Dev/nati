@@ -289,9 +289,10 @@ back out. What that taught us:
 - The opening keeps the shopfront sharp. An out-of-focus patch behind the name (`c2aa32e`) was hated: don't bring it back.
   A little bloom in pomegranate is liked; a strong white one isn't.
 - Nothing on a phone should change size when Safari's toolbars come and go. It stutters.
-- Safari 26 won't draw anything pinned to the screen behind its floating toolbar (Apple developer forums, thread 800798).
-  The story's scenes are pinned, so an iPhone shows a strip there. It is dark, to match the scenes. Losing it altogether
-  means scenes that aren't pinned.
+- Safari 26 won't draw anything pinned to the screen behind its floating toolbar (Apple developer forums, thread 800798),
+  so pinned scenes leave a flat strip there. On touch screens the scenes are now ordinary page content that a script
+  holds still, running on down behind the toolbar. The toolbar itself stays up during the story, because Safari only
+  tucks it away for ordinary scrolling, which the pacing replaces.
 
 The standard is **One Shot Sakura** (https://oneshot-sakura.vercel.app), the reference given for every site: a
 site that "transitions like a story", where the flow matters more than the art. The benchmarks are the two
