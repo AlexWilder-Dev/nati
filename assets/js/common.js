@@ -36,7 +36,7 @@
       root.classList.add("in");
       setTimeout(() => root.classList.remove("arrive", "in"), 3200);
     };
-    const hero = document.querySelector(".hero-nati img, .page-head .cut img");
+    const hero = document.querySelector(".s-open .out img, .page-head .cut img");
     if (hero && !hero.complete) {
       hero.addEventListener("load", () => requestAnimationFrame(start), { once: true });
       hero.addEventListener("error", start, { once: true });
@@ -76,7 +76,8 @@
   barHeight();
   window.addEventListener("resize", barHeight);
 
-  // The sign along the top takes its solid backing as soon as you move off the big one.
+  // The menu's and the shop's top bar takes a solid backing once you scroll. (The home page's follows
+  // whatever is underneath it: see story.js.)
   let backed = null;
   const backing = () => { const y = window.scrollY > 40; if (bar && y !== backed) bar.classList.toggle("scrolled", (backed = y)); };
   window.addEventListener("scroll", backing, { passive: true });
@@ -100,15 +101,12 @@
 
   // ---------- Pomegranate seeds ----------
   // A few ruby seeds drift down through the story, quicker while you scroll. They're the
-  // seeds in Nati's pomegranate, the way Sakura's petals drift through its garden. (On a touch screen
-  // story.js lets them fall inside each bay instead: a canvas pinned over the page is what Safari
-  // won't show behind its toolbar.)
+  // seeds in Nati's pomegranate, the way Sakura's petals drift through its garden.
   const canvas = document.querySelector("canvas.seeds");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (canvas && !reduce && !matchMedia("(hover: none) and (pointer: coarse)").matches) {
+  if (canvas && !reduce) {
     const ctx = canvas.getContext("2d");
-    // ruby seeds on light walls; on the raspberry, teal and black ones they need paler company
-    const COLOURS = { light: ["#b5455a", "#c2364f", "#9e2b40", "#d77486"], dark: ["#7c1730", "#f0b9c4", "#6b1128", "#e59aa8"] };
+    const COLOURS = ["#b5455a", "#c2364f", "#9e2b40", "#d77486"];
     let W = 0, H = 0, dpr = 1, seeds = [], boost = 0, lastY = window.scrollY, running = true;
     const make = (anywhere) => ({
       x: Math.random() * W,
@@ -119,12 +117,15 @@
       a: Math.random() * Math.PI,
       va: -0.01 + Math.random() * 0.02,
       sway: Math.random() * Math.PI * 2,
-      c: Math.floor(Math.random() * 4),
+      c: COLOURS[Math.floor(Math.random() * COLOURS.length)],
       o: 0.45 + Math.random() * 0.4,
     });
+    const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
     const resize = () => {
+      // a phone's toolbars coming and going is a resize too: no need for a new canvas and new seeds
+      if (touch && window.innerWidth === W) return;
       dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = window.innerWidth; H = window.innerHeight;
+      W = window.innerWidth; H = touch ? canvas.offsetHeight : window.innerHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const n = Math.round(Math.min(28, Math.max(12, (W * H) / 52000)));
@@ -144,7 +145,6 @@
       t += 1;
       boost *= 0.94;
       ctx.clearRect(0, 0, W, H);
-      const tones = COLOURS[root.dataset.ground] || COLOURS.light;
       for (const s of seeds) {
         s.sway += 0.012;
         s.x += s.vx + Math.sin(s.sway) * 0.25 - boost * 0.05;
@@ -160,7 +160,7 @@
         ctx.moveTo(0, -s.r * 1.35);
         ctx.bezierCurveTo(s.r, -s.r * 0.6, s.r * 0.95, s.r * 0.9, 0, s.r * 1.1);
         ctx.bezierCurveTo(-s.r * 0.95, s.r * 0.9, -s.r, -s.r * 0.6, 0, -s.r * 1.35);
-        ctx.fillStyle = tones[s.c];
+        ctx.fillStyle = s.c;
         ctx.fill();
         ctx.globalAlpha = s.o * 0.55;
         ctx.beginPath();

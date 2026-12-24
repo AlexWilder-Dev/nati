@@ -278,38 +278,50 @@ Quotes:
 - No delivery-app listing, so there's no online ordering of any kind.
 - The things that make the place itself (Nati, the record sleeves, the chalkboard, Nonna's sauce, the Italian shelf) aren't on any page.
 
-## 14. Design reasoning (third version, 22 Dec 2026)
+## 14. Design reasoning (24 Dec 2026)
 
-The standard is **One Shot Sakura** (https://oneshot-sakura.vercel.app): a site that "transitions like a story",
-where the flow matters more than the art. The benchmarks are Brook House and Boots & Daisies.
+Where it stands: the home page is the scroll-told story of 18 to 21 December; the menu and the shop are the painted walls
+of 22 December. In between, the home page was tried as one long painted wall (commits `4b80ba9` to `443db8f`) and taken
+back out. What that taught us:
 
-What came before, and what was wrong with each:
+- The walls, the menu and the shop were liked. The home page in that style "looks like cutting two sites together badly".
+  The story page is plainer but holds together.
+- The opening keeps the shopfront sharp. An out-of-focus patch behind the name (`c2aa32e`) was hated: don't bring it back.
+  A little bloom in pomegranate is liked; a strong white one isn't.
+- Nothing on a phone should change size when Safari's toolbars come and go. It stutters.
+- Safari 26 won't draw anything pinned to the screen behind its floating toolbar (Apple developer forums, thread 800798).
+  The story's scenes are pinned, so an iPhone shows a strip there. It is dark, to match the scenes. Losing it altogether
+  means scenes that aren't pinned.
 
-1. Drawn products and a drink builder: generic, scrapped.
-2. A camera over dimmed photographs with small serif lines on top: it flowed, but any restaurant could have had it.
-3. Painted walls and cut-outs, but opening and closing on two of the old dimmed scenes, with a top bar that changed
-   colour at each stop. The walls, the menu and the shop were liked. The home page "looks like cutting two sites together
-   badly", and the scrolling faltered, above all with the arrow keys.
+The standard is **One Shot Sakura** (https://oneshot-sakura.vercel.app), the reference given for every site: a
+site that "transitions like a story", where the flow matters more than the art. The benchmarks are the two
+builds held up as right, Brook House (an evening told on scroll) and Boots & Daisies. The first Nati's build
+missed all of it, with drawn SVG products and a drink builder in a generic layout, and was scrapped.
 
-So this version keeps the walls and makes them the whole thing.
-
-- **One wall, one direction.** Every stop is a bay on the same wall and every move is a step sideways along it. No zoom,
-  no fold, no cut from one kind of scene to another. Each wall arrives while the last one leaves.
-- **One bar.** The raspberry fascia, the same on all three pages, part of the big sign at the start and a strip after.
-- **One way of lettering.** The sign's wide capitals name every stop; an italic serif speaks under them.
-- **Photographs as pictures, not backdrops.** The shopfront and the room hang bright and whole, at either end of the
-  walk, facing each other. Words never sit on a photo, so nothing has to be dimmed to be read.
-- **Cut-outs** use the photos that exist (small, mixed in quality) at sizes they can hold, with no drawn decoration.
-- **Sakura's devices, in Nati's terms.** The petals are pomegranate seeds, from the logo. The seal is the pomegranate.
-- **Pacing.** Never stop halfway, never overshoot, never need two gestures. The scroll engine was written again
-  from nothing: one spring moves everything, so presses, swipes and links can't pull against each other.
-- **On a phone the walk runs downwards.** It first ran sideways there too, inside a stage pinned to the screen. Safari 26
-  won't draw pinned things behind its floating toolbar, so it cut every slide short and filled in the last centimetre with
-  the page's cream (Apple developer forums, thread 800798). Easing the layout into the gap as the toolbar left made it
-  stutter and didn't cure it. The bays are now plain page content that the browser scrolls and snaps, one a swipe, and
-  the pictures still slide along the wall into place as each one arrives.
-- **Upright screens get their own layout,** whole things above their words, cropped things rising from the floor, each
-  sized from the room the words leave, so nothing overlaps at any phone size. If a screen is too short, the bays stack.
+- **One story, six scenes.** The first rebuild followed the café's hours with a clock in the top bar. The user found
+  the time-of-day device confusing and too many slides for too little information, so it was removed. Each scene
+  now carries real content: what Nati's is, Nati himself, the food, the juice bar and shakes, coffee, and the
+  room and the shelf. The camera still moves over Nati's own photographs, aimed at real subjects; there are no
+  illustrations.
+- **The walk-in.** The opening pushes into the "NATI'S" lettering on the shop window and cuts to the inside shot,
+  where the same lettering reads backwards on the glass. That match cut is the "flow" moment.
+- **Sakura's devices, in Nati's terms:**
+  - The drifting petals become pomegranate seeds, from the logo on the fascia.
+  - The red seal becomes a raspberry seal with the pomegranate.
+  - The Japanese line above each English line becomes a short Italian one (Buongiorno, Mezzogiorno, Ci vediamo), for
+    an Italian-born chef.
+  - The poem is Nati's own sentence from the council interview.
+  - The still scene (Sakura's cat) is the 3pm latte.
+  - The dark invitation at the end is "Pull up a chair."
+- **Brand.** Raspberry `#B5455A` from the fascia, and pink from the pavement chairs. The pomegranate mark is
+  redrawn from the sign. The fascia's wide capitals are set in Josefin Sans for the wordmark, labels and buttons.
+  The story lines are in a light Cormorant Garamond, Sakura's register, which suits the hand-lettered
+  chalkboard better than a second sans would.
+- **Paper and night.** Paper sections between photo scenes, as in Sakura, and a dark close, as in Sakura and
+  Brook House.
+- **Pacing.** This was the user's own point on Brook House and Daisies: never stop halfway, never need two scrolls
+  to leave a slide. Every beat is a rest point, one gesture moves one beat however hard, and the keys step beat by beat. It's tested with real wheel gestures there and back, on a slowed and
+  busy machine too: 26 of 26 flicks land on the next beat.
 - **The menu is the blackboard,** with Nati standing behind it.
 - **The shop** mixes large signature pieces, each a painted wall with the thing itself on it, with cards that hold lists.
   Everything is paid in advance through Shopify, which needs no server on a static site. Only things on the café's own

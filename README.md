@@ -4,60 +4,47 @@ A new website for **Nati’s Whole Foods**, chef Natale “Nati” Algieri’s w
 2 Fulham High Street, London SW6 3LQ. It was made to show Nati and is not the café’s official site. Their own
 site, natiswholefoods.co.uk, is currently offline.
 
-Plain static HTML, CSS and JavaScript. No build step, no framework and no scrolling library; GSAP (in
-`assets/vendor/`) is there for the easter egg.
+Plain static HTML and CSS, with GSAP + ScrollTrigger (scroll-linked animation) and Lenis (smooth scrolling)
+in `assets/vendor/`. No build step and no framework.
 
 Live: https://alexwilder-dev.github.io/nati/ · Shop on a real Shopify catalogue: https://alexwilder-dev.github.io/nati/shop/?store=mock
 
 ## The story
 
-The home page is one long painted wall that you walk along: the café’s own colours, a bay to a screen, all in one
-direction. Everything on it is cut out of Nati’s photographs or is one of them hung at full strength. Pomegranate
-seeds, from the logo on the fascia, drift through it all.
+The home page is one story, told as you scroll. Each scene holds the screen while the camera moves over one
+of Nati’s own photographs and its words come in. Pomegranate seeds, from the logo on the fascia, drift
+through it all.
 
-| Stop | Wall | |
-| --- | --- | --- |
-| 1 | Raspberry | The sign: NATI’S the full width of it, Nati behind his crates |
-| 2 | Paper | Come in: the shopfront, what Nati’s is, the hours |
-| 3 | Teal | This is Nati |
-| 4–8 | Blush, raspberry, paper, blackboard, latte | Brunch, lunch boxes, pressed juices, protein shakes, Italian coffee |
-| 9 | Teal | Pull up a chair: the room |
-| 10 | Blush | Take a bit home: his two white shelves |
-| 11 | Raspberry | 2 Fulham High Street: the pink chairs, order ahead, a live “open now” line |
+1. **Come in.** The corner of Fulham High Street, with the raspberry sign and the pink chairs. The camera goes
+   in through the “Nati’s” lettering on the window and comes out inside, where the same lettering reads
+   backwards on the glass. Then what Nati’s is, and the hours.
+2. **This is Nati.** From the chalkboard across to Nati: 1986, Claridge’s and the Royal Garden, Ottoemezzo and
+   Portobello; then his own words, the gluten intolerance, and Fulham High Street in 2016.
+3. **The food he loved, reinvented.** On paper: brunch all day, then the lunch boxes.
+4. **The juice bar.** All eight juices, then the protein shakes and the studios next door.
+5. **Italian coffee.** Prices and milks, then the ginseng in Nati’s words and the lattes from the board.
+6. **The room.** Books, sofas and the record sleeves, then what you can take home.
+7. **See you on Fulham High Street.** Order ahead, a live “open now” line, opening hours and how to find us.
 
-After the last stop the page scrolls on normally into opening hours, directions and the footer.
+**Pacing.** The story is a row of rest points, one per beat (`rests` in `assets/js/story.js`, plus the food
+chapter’s heading and cards, and the start of the close). One wheel, trackpad or finger gesture moves exactly one
+beat, however hard, and whatever is left of it is absorbed, so a flick can’t skip a scene or run on past the start of
+the close. The up and down arrows, Page Up/Down and space step one beat at a time. A card taller than a phone’s
+screen gets extra stops, so nothing in it is missed. Below the close, scrolling is free.
 
-**One system on every page.** The raspberry bar along the top is the fascia, and it is the same on the home, menu and
-shop pages. Names are in the sign’s wide capitals (`.sign-type`), with an italic serif under them (`.under`). Words
-sit on a wall, never on a photograph.
+**The camera.** Each photograph sits in a frame sized to cover the screen. A camera position is a point in the
+photo (as fractions of its width and height), a zoom, and where on screen that point should sit, with separate
+values for phones, where the words sit lower. Positions are clamped so a photo never shows an edge.
 
-**Moving.** One wheel or trackpad gesture walks exactly one stop, however hard, up-and-down or sideways. All
-four arrow keys, Page Up/Down and space do the same; held down, they keep walking. Home and End go to either end, and
-tabbing to a link walks to its bay. It never rests between two stops. It’s all in `assets/js/story.js`: the page’s own
-scroll position is the place on the wall, and one spring does all the moving, so a new press bends the walk instead of
-restarting it.
+Without JavaScript, or with reduced motion switched on, every scene shows its finished state and all the
+words are in the HTML.
 
-**On a touch screen** the wall runs down the page instead of along it (`html.paged`). The bays are ordinary page
-content, the browser does all the scrolling, and CSS scroll snapping catches one bay a swipe. No script runs while you
-scroll. This is what Safari needs, and it is easy to break, so three rules:
+**Its own look.** The home page is styled by `assets/css/home.css`; the menu and the shop, on their painted walls, by
+`assets/css/site.css`. Neither file affects the other’s pages.
 
-- **Pin nothing across the foot of the screen.** Since iOS 26 Safari’s toolbars float over the page, but it won’t draw
-  anything `fixed` or `sticky` underneath them. It cuts it off and paints a flat strip in the page’s background colour.
-- **Let nothing change size when the toolbars come and go.** No `vh`, `dvh` or `resize` handling in the bays, only
-  `svh` and `lvh`, which hold still. Words keep to `100svh`; walls and pictures run on down behind the toolbar, and
-  `--under` is how far that is. iOS can show more of the page than `100lvh` covers, so `story.js` sets `--bay` there once.
-- **Keep it cheap to draw.** The soft shadows are small pictures blurred beforehand (`assets/img/cut/shadow/`), not
-  `drop-shadow` filters, and the seeds are a few small layers in each bay (`.fall`), not a canvas over the page.
-
-`scripts/check-live.mjs` checks the first two after every deploy.
-
-**Layout.** With a mouse, `.s-walk` is as tall as the walk is long, its `.stage` is sticky, and the `.track` of `.bay`s
-slides sideways. Set `--bays` on `.s-walk` to the number of bays. Anything with `data-depth` passes faster than the wall and
-`data-turn` tilts it. On upright screens each bay is a column: `.rise` puts the words first and lets the picture rise
-from the floor.
-
-**When it stacks.** Without JavaScript, with a mouse and reduced motion, or on a screen too short for every bay’s words to fit
-(most phones held sideways), the bays stack down the page and scroll as normal. Nothing is ever cut off.
+**On iPhones.** Each scene is pinned to the screen while its camera moves. Since iOS 26, Safari won’t draw anything
+pinned behind its floating toolbar and fills that strip with the page’s own colour, so on touch screens `home.css`
+makes that colour the dark of the scenes.
 
 | URL | File | |
 | --- | --- | --- |
@@ -135,21 +122,20 @@ probably out of date). The lattes and iced latte are from the blackboard in the 
 
 ## Photos
 
-Everything comes from photographs of the café: the council’s November 2023 feature on Nati, the café’s NeoTaste
+The home page shows them as they are, the camera moving over each one. Everything comes from photographs of the café: the council’s November 2023 feature on Nati, the café’s NeoTaste
 and KnowFulham listings, its own 2016 photos (the lunch boxes and the fruit crates), and one wide view of the room
 today (`lounge-2048`), taken by a customer for Tripadvisor. A passer-by in its doorway has been painted out.
 Packets are the makers’ own packshots.
 
-The cut-outs in `assets/img/cut/` are those same photographs with the background removed. Small ones of objects were enlarged with
-an upscaler; the rim of the brunch plate, cropped in the original, was
-continued; and the crates were tidied where the counter showed through. Nati’s face is untouched.
+The cut-outs on the menu and in the shop (`assets/img/cut/`) are those same photographs with the background removed.
+Small ones of objects were enlarged with an upscaler, and the crates were tidied where the counter showed through. Nati’s face is untouched.
 
 None is licensed to us. Ask Nati (or the council) before this goes anywhere public, or swap in his own. The
 originals and where each came from are in `research/photos/` (`SOURCES.md`).
 
 ## Easter egg
 
-Tap the big NATI’S on the opening five times within a second. The photograph of Nati steps out and Lily the pomsky pops up from the bottom of the
+Tap the big NATI’S on the opening five times within a second. Lily the pomsky pops up from the bottom of the
 screen and says woof, then Nati rises beside her, in his chef’s jacket, and hands her a chicken drumstick. Two bites, a happy face and
 a heart, and after about five seconds they both go back down. Same Lily, taps and timing as on the other sites.
 It’s all in `assets/js/lily.js`. With reduced motion, the moment simply appears for five seconds.
@@ -159,8 +145,9 @@ It’s all in `assets/js/lily.js`. With reduced motion, the moment simply appear
 - **Opening hours:** the `HOURS` table at the top of `assets/js/common.js` (it drives the live status and the
   shop’s collection times), the hours tables in all three pages, and the `openingHoursSpecification` in
   `index.html`. Change them together.
-- **Story text:** ordinary HTML in `index.html`, one `<article class="bay">` per stop on the walk. Its
-  wall is the class next to it (`teal`, `blush`, `rasp`, `paper`, `chalk`, `tan`).
+- **Story text:** ordinary HTML in `index.html`, one `<section class="scene">` per chapter. Rests, beats and
+  camera moves live in `assets/js/story.js`, one block per scene; positions run from 0 (scene start) to 1 (scene
+  end).
 - **Menu:** `menu/index.html`. **Shop:** in Shopify once connected; until then `assets/js/catalogue.js`.
 
 ## Check it
@@ -171,9 +158,8 @@ python3 tools/check_site.py      # every local link and image exists, alt text, 
 npm ci && node scripts/check-live.mjs http://localhost:8000/
 ```
 
-`check-live.mjs` walks the story stop by stop on a phone and a desktop, checks that every stop shows
-something new, that each arrow key moves exactly one, and that on a phone a finger scrolls the page itself with nothing
-pinned across the foot of the screen, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
+`check-live.mjs` walks the story stop by stop on a phone and a desktop, checks that every stop shows its words and
+that an arrow key moves exactly one, then the menu, then the shop: every product draws, add, choose a time, pay, finish a demo order. Locally, point it at any Chromium with `CHROMIUM_PATH=...`.
 
 ## Deploy
 
@@ -188,6 +174,6 @@ own topic, and open the site once with `#me` on the end to stop it pinging for y
 ## Credits
 
 Type: Cormorant Garamond and Josefin Sans (SIL Open Font License; texts in `assets/fonts/`). GSAP (standard
-no-charge licence): see `assets/vendor/README.txt`.
+no-charge licence) and Lenis (MIT): see `assets/vendor/README.txt`.
 
 Site by AlexWilder-Dev.
