@@ -73,6 +73,23 @@ for (const phone of [true, false]) {
     }
   }
 
+  // From page to page by the top bar: the raspberry blind has to go up again, and leave the page working.
+  await page.goto(site, { waitUntil: 'networkidle' })
+  await page.waitForTimeout(1500)
+  for (const [link, path] of [['.links a.keep', 'menu/'], ['.links .pill', 'shop/'], ['.brand', '']]) {
+    await page.locator(link).click()
+    await page.waitForURL(site + path)
+    await page.waitForTimeout(3500)
+    const open = await page.evaluate(() => {
+      const r = document.querySelector('.links .pill').getBoundingClientRect()
+      const under = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      const seen = (e) => { let o = 1; for (; e; e = e.parentElement) o *= getComputedStyle(e).opacity; return o }
+      return seen(document.querySelector('.page-head h1, .wordmark')) > 0.99 && !!under?.closest('.pill') && !document.documentElement.classList.contains('crossing')
+    })
+    console.log(`${open ? 'ok  ' : 'FAIL'} ${label} crossing to /${path}`)
+    if (!open) failures.push(`${label}: /${path} was still covered 3.5s after crossing to it`)
+  }
+
   // The menu.
   await page.goto(site + 'menu/', { waitUntil: 'networkidle' })
   const dishes = await page.locator('.dishes li').count()

@@ -84,7 +84,7 @@ window.NATI_CATALOGUE = [
     filters: ["lunch"],
     section: "counter",
     layout: "list",
-    kicker: "Lunch",
+    kicker: "In cucina",
     title: "Lunch boxes",
     text: "Grains and pulses with amaranth and quinoa, topped how you like.",
     image: { src: "assets/img/cut/prawn.webp", wall: "rasp", size: "56%", x: "50%", y: "52%", turn: "82deg", w: 700, h: 995, alt: "One of Nati’s lunch boxes: grains, lentils and broccoli under king prawns" },

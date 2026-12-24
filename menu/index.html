@@ -19,7 +19,8 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/site.css">
-<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { const d = document.documentElement; d.classList.add("arrive"); setTimeout(() => d.classList.add("in"), 2500); }</script>
+<link rel="stylesheet" href="../assets/css/crossing.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { const d = document.documentElement; d.classList.add("arrive"); setTimeout(() => d.classList.add("in"), 2500); addEventListener("pagereveal", (e) => { if (!e.viewTransition) return; d.classList.remove("arrive", "in"); d.classList.add("crossing"); window.__crossing = e.viewTransition; }); }</script>
 </head>
 <body class="inner menu-page">
 <a class="skip" href="#main">Skip to the menu</a>
@@ -36,6 +37,7 @@
 </header>
 <main id="main">
   <header class="page-head">
+    <canvas class="seeds" aria-hidden="true"></canvas>
     <div class="head-in">
       <h1>Menu</h1>
       <p class="under">Italian classics reworked with amaranth and quinoa, gluten-free bread and pasta, and fruit pressed to order. Brunch is served until we close.</p>
@@ -46,7 +48,7 @@
   <div class="board">
   <div class="board-in">
   <section class="menu" id="brunch">
-    <div class="menu-head"><h2>All-day brunch</h2><p>Served all day.</p></div>
+    <div class="menu-head"><p class="kicker">In cucina</p><h2>All-day brunch</h2><p>Served all day.</p></div>
     <ul class="dishes">
         <li><b>Yoghurt bowl</b><span class="price">2.50</span><small>Natural yoghurt, honey, flax seed, blueberries, strawberries and chia seeds</small></li>
         <li><b>Vegetable, lentil &amp; amaranth soup</b><span class="price">3.00</span></li>
@@ -58,7 +60,7 @@
     </ul>
   </section>
   <section class="menu" id="lunch">
-    <div class="menu-head"><h2>Lunch boxes</h2><p>Grains and pulses, topped.</p></div>
+    <div class="menu-head"><p class="kicker">In cucina</p><h2>Lunch boxes</h2><p>Grains and pulses, topped.</p></div>
     <ul class="dishes">
         <li><b>Salmon</b><span class="price">4.00</span><small>Bulgur, lentils, quinoa, amaranth, petits pois and sweetcorn</small></li>
         <li><b>Pesto chicken</b><span class="price">4.00</span><small>Bulgur, lentils, amaranth and sweet potato</small></li>
@@ -70,7 +72,7 @@
   </section>
   <figure class="on-board box"><img src="../assets/img/cut/avo.webp" width="700" height="1034" alt="A lunch box of grains, lentils and carrot under avocado and pomegranate seeds" loading="lazy"></figure>
   <section class="menu" id="juices">
-    <div class="menu-head"><h2>Pressed juices</h2><p>Pressed to order.</p></div>
+    <div class="menu-head"><p class="kicker">The juice bar</p><h2>Pressed juices</h2><p>Pressed to order.</p></div>
     <ul class="dishes">
         <li><b>Avocado, green apple, celery, lemon</b><span class="price">4.00</span></li>
         <li><b>Apple, carrot, ginger</b><span class="price">4.00</span></li>
@@ -84,7 +86,7 @@
     <a class="link" href="../shop/#juices">Order a juice ahead</a>
   </section>
   <section class="menu" id="shakes">
-    <div class="menu-head"><h2>Protein shakes</h2><p>With Motion Nutrition organic proteins.</p></div>
+    <div class="menu-head"><p class="kicker">After class</p><h2>Protein shakes</h2><p>With Motion Nutrition organic proteins.</p></div>
     <ul class="dishes">
         <li><b>Grass-fed whey</b><span class="price">4.50</span><small>Motion Nutrition organic whey protein concentrate</small></li>
         <li><b>Banana &amp; peanut butter</b><span class="price">4.50</span><small>Raw cacao powder and almond milk</small></li>
@@ -97,7 +99,7 @@
     <a class="link" href="../shop/#shakes">Order a shake ahead</a>
   </section>
   <section class="menu" id="coffee">
-    <div class="menu-head"><h2>Coffee</h2><p>Almond, soya, coconut, oat, rice or hemp milk, 50p.</p></div>
+    <div class="menu-head"><p class="kicker">Il caffè</p><h2>Coffee</h2><p>Almond, soya, coconut, oat, rice or hemp milk, 50p.</p></div>
     <ul class="dishes">
         <li><b>Espresso</b><span class="price">1.50</span></li>
         <li><b>Double espresso</b><span class="price">2.50</span></li>
@@ -110,7 +112,7 @@
     </ul>
   </section>
   <section class="menu" id="board">
-    <div class="menu-head"><h2>Lattes</h2><p>And hot chocolate, from the board.</p></div>
+    <div class="menu-head"><p class="kicker">Il caffè</p><h2>Lattes</h2><p>And hot chocolate, from the board.</p></div>
     <ul class="dishes">
         <li><b>Ginseng latte</b><span class="price">3.70</span><small>The house favourite</small></li>
         <li><b>Super latte</b><span class="price">3.70</span><small>With blue spirulina</small></li>
@@ -124,7 +126,7 @@
   </section>
   <figure class="on-board"><img src="../assets/img/cut/tray.webp" width="1500" height="842" alt="A latte with a heart in the foam, beside a jar of brown sugar on a bamboo tray" loading="lazy"></figure>
   <section class="menu" id="tea">
-    <div class="menu-head"><h2>Super teas</h2><p>By the pot.</p></div>
+    <div class="menu-head"><p class="kicker">Il tè</p><h2>Super teas</h2><p>By the pot.</p></div>
     <ul class="dishes">
         <li><b>Orange zest, lemongrass, root ginger</b><span class="price">2.50</span></li>
         <li><b>Lemongrass, silver needle tea, goji berries</b><span class="price">2.50</span></li>
@@ -136,7 +138,7 @@
     </ul>
   </section>
   <section class="menu" id="kids">
-    <div class="menu-head"><h2>For kids</h2><p>Health smoothies.</p></div>
+    <div class="menu-head"><p class="kicker">Per i bambini</p><h2>For kids</h2><p>Health smoothies.</p></div>
     <ul class="dishes">
         <li><b>Kids’ health smoothies</b><span class="price">Ask</span><small>Colourful fruit combinations, made small. Ask at the counter what’s on.</small></li>
     </ul>
@@ -147,6 +149,7 @@
 </main>
 <section class="s-close compact" id="visit" aria-labelledby="close-title">
   <div class="wrap">
+    <p class="kicker it">Ci vediamo</p>
     <h2 class="say lead" id="close-title">2 Fulham High Street.</h2>
     <p class="status" data-status><i></i><span data-status-text>Open seven days a week.</span></p>
     <div class="info">

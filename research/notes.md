@@ -324,6 +324,10 @@ missed all of it, with drawn SVG products and a drink builder in a generic layou
   to leave a slide. Every beat is a rest point, one gesture moves one beat however hard, and the keys step beat by beat. It's tested with real wheel gestures there and back, on a slowed and
   busy machine too: 26 of 26 flicks land on the next beat.
 - **The menu is the blackboard,** with Nati standing behind it.
+- **Two looks, one shop.** The user likes the home page and the menu and shop looking different, so they're tied by what
+  happens between them, not by styling them the same: the fascia's raspberry comes down as a blind and becomes the next
+  page's sign, the seeds carry on down it, and the same Italian lines head the same subjects. Painted walls on the home
+  page were tried and dropped: they looked like two sites cut together.
 - **The shop** mixes large signature pieces, each a painted wall with the thing itself on it, with cards that hold lists.
   Everything is paid in advance through Shopify, which needs no server on a static site. Only things on the café's own
   counter and shelf are sold.

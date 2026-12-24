@@ -42,6 +42,18 @@ words are in the HTML.
 **Its own look.** The home page is styled by `assets/css/home.css`; the menu and the shop, on their painted walls, by
 `assets/css/site.css`. Neither file affects the other’s pages.
 
+**Between the pages.** Three things tie the two looks together.
+
+- **The blind** (`assets/css/crossing.css`, and “Crossing” in `common.js`). Leaving a page, the fascia’s raspberry comes
+  down over it like a shop blind. On the menu and in the shop it stays as the sign at the top, and the name settles
+  into it. Going home it goes up on the shopfront. It’s a cross-document view transition of about 0.9 seconds. Browsers
+  without them, and anyone with reduced motion on, get an ordinary page load. The blind waits for the next page’s main
+  picture, for 1.5 seconds at most. A tap made while it’s moving finishes it at once and still counts.
+- **The seeds** carry on down the sign on both pages, behind its lettering. They stay inside it, and fade out before
+  they reach the small print or the buttons.
+- **The Italian lines** above the home page’s headings (In cucina, Il caffè, Per casa) sit above the matching sections
+  of the menu and the shop.
+
 **On iPhones.** Since iOS 26, Safari’s toolbar floats over the page, which shows behind it to the edge of the glass.
 Anything pinned to the screen (`sticky` or `fixed`) stops above the toolbar and leaves a flat strip. So on touch screens
 (`.held`, set by `story.js`) the scenes aren’t pinned. Each is ordinary page content as tall as the glass, and `hold()`

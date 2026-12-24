@@ -1,0 +1,37 @@
+/* Going from page to page. Nati's raspberry comes down over the page you're leaving like the blind on a shop
+   window, then goes up on the next one, and stays along its top as the sign.
+   It's a cross-document view transition. A browser without them just loads the page, which fades in as usual.
+   The head of each page marks the crossing (html.crossing); common.js holds the blind down until the next
+   page's picture is ready. Everything it plays has a name starting with "blind-". */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition { background: linear-gradient(196deg, #c65a70 0%, #b5455a 46%, #98304a 100%); pointer-events: none; }
+::view-transition-group(root) { animation: none; }
+::view-transition-image-pair(root) { isolation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; height: 100%; object-fit: none; object-position: 0 0; }
+::view-transition-old(root) { animation: blind-down 340ms cubic-bezier(0.55, 0, 0.3, 1) both; }
+::view-transition-new(root) { animation: blind-up 480ms cubic-bezier(0.4, 0, 0.15, 1) 360ms both; }
+/* On the menu and in the shop the blind doesn't pass the sign, it turns into it: the page's head and its top bar are
+   already in place over the raspberry when the edge gets there. */
+.crossing .page-head { view-transition-name: sign; }
+.crossing .inner .top { view-transition-name: bar; }
+.crossing body:not(.inner) .top { view-transition-name: bar-home; }
+::view-transition-new(sign) { animation: blind-in 160ms linear 340ms both; mix-blend-mode: normal; }
+::view-transition-new(bar) { animation: blind-in 160ms linear 340ms both; mix-blend-mode: normal; }
+::view-transition-new(bar-home) { animation: blind-in 240ms linear 600ms both; mix-blend-mode: normal; } /* over the photograph, not the blind */
+@keyframes blind-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blind-down { from { clip-path: inset(0); } to { clip-path: inset(100% 0 0 0); } }
+@keyframes blind-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
+/* What's on the sign settles as the blind goes up: the name, then the words, and the picture stands up behind the counter. */
+.crossing .page-head h1 { animation: blind-name 620ms var(--ease) 460ms both; }
+.crossing .page-head .under, .crossing .page-head .earliest { animation: blind-words 480ms var(--ease) 540ms both; }
+.crossing .page-head .cut { animation: blind-stand 600ms var(--ease) 440ms both; }
+.crossing .s-open .title > * { animation: blind-words 520ms var(--ease) 560ms both; }
+.crossing .s-open .title .wordmark { animation: blind-front 700ms var(--ease) 460ms both; }
+.crossing .s-open .title .cue { animation-delay: 700ms; }
+@keyframes blind-name { from { opacity: 0; letter-spacing: 0.1em; } }
+@keyframes blind-front { from { opacity: 0; letter-spacing: 0.24em; } }
+@keyframes blind-words { from { opacity: 0; transform: translateY(12px); } }
+@keyframes blind-stand { from { opacity: 0; translate: 0 7%; } }
