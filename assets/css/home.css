@@ -123,6 +123,11 @@ html:not(.motion) .seeds { display: none; }
    toolbar to the edge of the glass, and story.js moves it to keep it still. Words keep to the screen above
    the toolbar, --fold tall. All of these heights hold still when the toolbars come and go: use nothing else here. */
 .held { --glass: 100lvh; --fold: 100svh; --foot: 1; }
+/* Below the story, the close scrolls by itself, and stops dead at its own top. A thumb can't be stopped once it has a
+   page moving, so if the close shared the page's scroll it would run on up into the story, against story.js. */
+.held { touch-action: pinch-zoom; }
+.held .below { height: max(var(--glass), 100lvh); overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; background: var(--night); }
+.held .below .s-close { min-height: 100%; padding-bottom: calc(40px + var(--glass) - var(--fold)); }
 .held .pinned .stage { position: relative; height: var(--glass); grid-template-rows: var(--fold); will-change: transform; }
 .layer { position: absolute; inset: 0; }
 .shot { overflow: hidden; }
@@ -237,6 +242,7 @@ html:not(.motion) .cam2, html:not(.motion) .wall { display: none; }
 /* Visit: practical close, in normal flow */
 .s-close { position: relative; background: var(--night); color: var(--cream); padding: clamp(120px, 15vw, 200px) var(--gutter) 40px; overflow: hidden; }
 .s-close .wrap { position: relative; max-width: 1240px; margin: 0 auto; }
+.s-close [id] { scroll-margin-top: 90px; }
 .s-close .ghost { position: absolute; inset: 0 0 auto; height: 75%; opacity: 0.16; }
 .s-close .ghost img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; filter: grayscale(0.3); }
 .s-close .ghost::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27, 23, 21, 0.2), var(--night)); }

@@ -22,6 +22,7 @@
     // Nothing here depends on the window's height, which changes whenever the toolbars come and go.
     const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
     const pageTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+    const below = document.querySelector(".below"); // what comes after the story; on a touch screen it scrolls by itself
     const stageOf = (el) => el.querySelector(".stage");
     const travel = (el) => el.offsetHeight - stageOf(el).offsetHeight; // how far a scene scrolls while held
     const seeThrough = CSS.supports("-webkit-touch-callout", "none") && CSS.supports("animation-timeline", "scroll()"); // Safari 26 on
@@ -80,7 +81,10 @@
         const target = document.querySelector(a.getAttribute("href"));
         if (!target || !lenis) return;
         e.preventDefault();
-        lenis.scrollTo(target, { offset: -70, duration: 2.2 });
+        if (touch && below.contains(target)) {
+          lenis.scrollTo(below, { duration: 2.2 });
+          below.scrollTo({ top: target === below.firstElementChild ? 0 : target.getBoundingClientRect().top - below.getBoundingClientRect().top + below.scrollTop - 90, behavior: "smooth" });
+        } else lenis.scrollTo(target, { offset: -70, duration: 2.2 });
       });
     }
 
@@ -287,10 +291,10 @@
     // 7. Visit: the close rises in.
     const close = document.querySelector(".s-close");
     if (close) {
-      ScrollTrigger.create({ trigger: close, start: "top 60%", end: "bottom bottom", onToggle: (st) => st.isActive && theme("night") });
+      ScrollTrigger.create({ trigger: below, start: "top 60%", end: "bottom bottom", onToggle: (st) => st.isActive && theme("night") });
       gsap.from(close.querySelectorAll(".wrap > *:not(.info)"), {
         autoAlpha: 0, y: 46, duration: 1.1, stagger: 0.12, ease: "power3.out",
-        scrollTrigger: { trigger: close, start: "top 62%" },
+        scrollTrigger: { trigger: below, start: "top 62%" },
       });
     }
 
@@ -329,7 +333,7 @@
             }
           }
         }
-        if (close) out.push(pageTop(close));
+        if (close) out.push(pageTop(below));
         rests = [...new Set(out.map((v) => Math.max(0, Math.round(v))))].sort((a, b) => a - b);
         freeFrom = rests[rests.length - 1];
       };
@@ -353,10 +357,10 @@
         return d > 0 ? rests.find((r) => r > from + 4) : [...rests].reverse().find((r) => r < from - 4);
       };
       // Is this movement inside the story (paced) or below it (free)?
+      const inside = () => touch && below.scrollTop > 1; // part-way down the close, on a touch screen
       const paced = (d) => {
         const y = target ?? lenis.scroll;
-        if (d > 0) return y < freeFrom - 2;
-        return y <= freeFrom + 2;
+        return y < freeFrom - 2 || (d < 0 && y <= freeFrom + 2 && !inside());
       };
 
       const g = { last: 0, started: 0, abs: 0, dir: 0, ours: false, touchAcc: 0, touchFired: false, free: null, down: false };
@@ -370,7 +374,7 @@
           const now = event.timeStamp || performance.now(), abs = Math.abs(deltaY);
           const fresh = now - g.last > QUIET || d !== g.dir || (abs > 24 && abs > g.abs * 2.2 && now - g.started > 380);
           // The tail of the flick that reached the close still belongs to the story, or it would carry on past it.
-          if (!paced(d) && (fresh || !g.ours)) { g.ours = false; return release(); }
+          if (!paced(d) && (fresh || !g.ours)) { g.ours = false; return touch ? false : release(); }
           event.preventDefault();
           g.ours = true;
           g.last = now; g.abs = abs;
@@ -385,9 +389,15 @@
         if (type === "touchmove") {
           g.touchAcc += deltaY;
           const d = Math.sign(g.touchAcc);
-          // A swipe is either the story's or an ordinary scroll of the page below it, from its first movement to its last.
-          if (g.free === null && d) g.free = !paced(d);
-          if (g.free ?? !paced(1)) return release();
+          if (touch) {
+            // On the close, a swipe scrolls the close. Only one that finds it at its top, and stays there, goes back
+            // into the story. Whatever a thumb already has moving is the close, never the page.
+            if (!paced(1)) { g.free ||= inside(); if (g.free || d >= 0) return false; }
+          } else {
+            // A laptop's touch screen: a swipe is either the story's or an ordinary scroll of the page below it.
+            if (g.free === null && d) g.free = !paced(d);
+            if (g.free ?? !paced(1)) return release();
+          }
           if (event.cancelable) event.preventDefault();
           if (!g.touchFired && Math.abs(g.touchAcc) > SWIPE) {
             g.touchFired = true;
@@ -397,28 +407,27 @@
           return false;
         }
         // Lifting the finger mustn't cancel the glide a swipe has started.
-        if (type === "touchend" && (g.touchFired || snapping)) return false;
-        return true;
+        return !(touch || g.touchFired || snapping);
       };
 
       // Anything that moves the page another way (a scrollbar drag, find-in-page) settles on the
-      // nearest beat once it stops. A swipe up from the page below stops at the start of the close,
-      // so its momentum can't run back through the story.
+      // nearest beat once it stops. On a laptop's touch screen, a swipe up from the page below stops at
+      // the start of the close, so its momentum can't run back through the story.
       const settle = () => {
         const y = window.scrollY;
-        if (snapping || g.down || y >= freeFrom - 2) return;
-        const near = g.free ? freeFrom : rests.reduce((b, r) => (Math.abs(r - y) < Math.abs(b - y) ? r : b), rests[0]);
+        if (snapping || g.down || (!touch && y >= freeFrom - 2)) return;
+        const near = !touch && g.free ? freeFrom : rests.reduce((b, r) => (Math.abs(r - y) < Math.abs(b - y) ? r : b), rests[0]);
         if (Math.abs(near - y) > 2) glideTo(near);
       };
       const soon = () => { clearTimeout(timer); timer = setTimeout(settle, 260); };
       window.addEventListener("scroll", () => {
         if (snapping) return;
-        if (g.free && !g.down && window.scrollY < freeFrom - 2) settle(); else soon();
+        if (!touch && g.free && !g.down && window.scrollY < freeFrom - 2) settle(); else soon();
       }, { passive: true });
-      if (touch) {
-        window.addEventListener("touchstart", () => { g.down = true; }, { passive: true });
-        for (const up of ["touchend", "touchcancel"]) window.addEventListener(up, (e) => { g.down = e.touches.length > 0; if (g.free) soon(); }, { passive: true });
-      }
+      window.addEventListener("touchstart", () => { g.down = true; }, { passive: true });
+      for (const up of ["touchend", "touchcancel"]) window.addEventListener(up, (e) => { g.down = e.touches.length > 0; if (!touch && g.free) soon(); }, { passive: true });
+      // Out of sight, the close goes back to its top, ready to be arrived at again.
+      if (touch) lenis.on("scroll", () => { if (inside() && window.scrollY < freeFrom - view.full) below.scrollTop = 0; });
 
       // Keys step one beat at a time through the story; normal scrolling below it.
       window.addEventListener("keydown", (e) => {
@@ -429,7 +438,7 @@
         const up = ["PageUp", "ArrowUp"].includes(e.key) || (e.key === " " && e.shiftKey);
         if (!down && !up) return;
         const d = down ? 1 : -1;
-        if (!paced(d)) return;
+        if (!paced(d)) { if (touch) { e.preventDefault(); below.scrollBy({ top: d * view.h * 0.8, behavior: "smooth" }); } return; }
         e.preventDefault();
         const to = step(d);
         if (to !== undefined) glideTo(to);

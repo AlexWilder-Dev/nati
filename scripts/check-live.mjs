@@ -73,6 +73,32 @@ for (const phone of [true, false]) {
     }
   }
 
+  // From the very bottom, a thumb dragging back up: the page must follow it, never pull back or shake.
+  if (phone && stops.length) {
+    const touch = await context.newCDPSession(page)
+    const finger = (type, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: 200, y }] })
+    await stand(1e6)
+    await page.evaluate(() => { const below = document.querySelector('.below'); if (below) below.scrollTop = 1e6 })
+    await page.waitForTimeout(600)
+    await page.evaluate(() => {
+      const at = () => window.scrollY + (document.querySelector('.below')?.scrollTop ?? 0)
+      window.__climb = { was: at(), from: at(), back: 0 }
+      const look = () => { const c = window.__climb, y = at(); if (y > c.was) c.back += y - c.was; c.was = y; requestAnimationFrame(look) }
+      requestAnimationFrame(look)
+    })
+    for (let swipe = 0; swipe < 4; swipe++) {
+      await finger('touchStart', 140)
+      for (let i = 1; i <= 50; i++) { await finger('touchMove', 140 + i * 10); await page.waitForTimeout(12) }
+      await finger('touchEnd')
+      await page.waitForTimeout(250)
+    }
+    await rest(page)
+    const { from, was, back } = await page.evaluate(() => window.__climb)
+    const ok = back <= 2 && from - was > 800
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} back up from the bottom: climbed ${Math.round(from - was)}px, pulled back ${Math.round(back)}px`)
+    if (!ok) failures.push(`${label}: coming back up from the bottom climbed ${Math.round(from - was)}px and was pulled back ${Math.round(back)}px`)
+  }
+
   // From page to page by the top bar: the raspberry blind has to go up again, and leave the page working.
   await page.goto(site, { waitUntil: 'networkidle' })
   await page.waitForTimeout(1500)

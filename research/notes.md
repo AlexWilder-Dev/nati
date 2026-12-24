@@ -323,6 +323,8 @@ missed all of it, with drawn SVG products and a drink builder in a generic layou
 - **Pacing.** This was the user's own point on Brook House and Daisies: never stop halfway, never need two scrolls
   to leave a slide. Every beat is a rest point, one gesture moves one beat however hard, and the keys step beat by beat. It's tested with real wheel gestures there and back, on a slowed and
   busy machine too: 26 of 26 flicks land on the next beat.
+- **Coming back up from the bottom** shook on phones (the user's report, 24 Dec): the thumb and the script were both
+  scrolling the page. On touch screens the close now has its own scroll, so each has its own thing to move.
 - **The menu is the blackboard,** with Nati standing behind it.
 - **Two looks, one shop.** The user likes the home page and the menu and shop looking different, so they're tied by what
   happens between them, not by styling them the same: the fascia's raspberry comes down as a blind and becomes the next

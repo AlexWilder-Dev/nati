@@ -58,12 +58,15 @@ words are in the HTML.
 Anything pinned to the screen (`sticky` or `fixed`) stops above the toolbar and leaves a flat strip. So on touch screens
 (`.held`, set by `story.js`) the scenes aren’t pinned. Each is ordinary page content as tall as the glass, and `hold()`
 moves it down by exactly as far as the page has scrolled, in the same frame, so it stands still. With a mouse the scenes
-are sticky, as they always were. Three rules keep it working:
+are sticky, as they always were. These rules keep it working:
 
 - **Pin nothing across the foot of the screen.** The seeds’ canvas stops short of it, and they fade out first.
 - **Let nothing change size when the toolbars come and go.** Use `svh`, `lvh`, `--fold` (the screen above the toolbar,
   where the words sit) and `--glass` (all of it). No `dvh`, no `window.innerHeight` and no height media queries.
-- **Inside the story, only the script scrolls.** A swipe is either the story’s or, below the close, an ordinary scroll.
+- **Inside the story, only the script scrolls.** Browsers won’t let a script stop a page a thumb already has moving, so a
+  thumb must never be able to move this one. The close (`.below`) therefore scrolls by itself on touch screens, sealed at
+  its top. When it shared the page’s scroll, a swipe up from the bottom ran on into the story and the two fought: the
+  page shook. Test this frame by frame, not by where the page ends up.
 
 | URL | File | |
 | --- | --- | --- |
